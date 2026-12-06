@@ -44,6 +44,7 @@ class AppState extends ChangeNotifier {
     this.seedInstruments,
   }) : api = apiClient ?? ApiClient(config),
        realtime = realtimeClient ?? RealtimeClient(config) {
+    api.tradingRealtime = realtime;
     this.settingsStore = settingsStore ?? SecureClientSettingsStore();
     auth = AuthState(
       api: api,

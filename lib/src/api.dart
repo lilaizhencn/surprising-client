@@ -44,6 +44,7 @@ class ApiClient {
   }
 
   final AppConfig config;
+  RealtimeClient? tradingRealtime;
   List<Instrument> instrumentCatalog = [];
   final HttpClient _httpClient;
   final Duration requestTimeout;
@@ -1408,6 +1409,28 @@ class ApiClient {
     );
   }
 
+  Future<Map<String, dynamic>> _sendOrderCommand({
+    required String wsOp,
+    required String restPath,
+    required Map<String, dynamic> payload,
+    required int userId,
+    String? productLine,
+  }) {
+    final rt = tradingRealtime;
+    if (rt != null &&
+        productLine != null &&
+        productLine.isNotEmpty &&
+        rt.isTradingReadyForUser(userId)) {
+      return rt.sendTradingCommand(
+        op: wsOp,
+        productLine: productLine,
+        userId: userId,
+        data: payload,
+      );
+    }
+    return post(restPath, payload, userId: userId, productLine: productLine);
+  }
+
   Future<OrderModel> placeOrder({
     required int userId,
     required String symbol,
@@ -1428,27 +1451,29 @@ class ApiClient {
     String? tpSlPriceSource,
     String? stpMode,
   }) async {
-    final json = await post(
-      '/api/v1/trading/orders',
-      _orderPayload(
-        userId: userId,
-        symbol: symbol,
-        side: side,
-        orderType: orderType,
-        timeInForce: timeInForce,
-        priceTicks: priceTicks,
-        quantitySteps: quantitySteps,
-        marginMode: marginMode,
-        positionSide: positionSide,
-        reduceOnly: reduceOnly,
-        postOnly: postOnly,
-        bboPriceMode: bboPriceMode,
-        clientOrderId: clientOrderId,
-        takeProfitPriceTicks: takeProfitPriceTicks,
-        stopLossPriceTicks: stopLossPriceTicks,
-        tpSlPriceSource: tpSlPriceSource,
-        stpMode: stpMode,
-      ),
+    final payload = _orderPayload(
+      userId: userId,
+      symbol: symbol,
+      side: side,
+      orderType: orderType,
+      timeInForce: timeInForce,
+      priceTicks: priceTicks,
+      quantitySteps: quantitySteps,
+      marginMode: marginMode,
+      positionSide: positionSide,
+      reduceOnly: reduceOnly,
+      postOnly: postOnly,
+      bboPriceMode: bboPriceMode,
+      clientOrderId: clientOrderId,
+      takeProfitPriceTicks: takeProfitPriceTicks,
+      stopLossPriceTicks: stopLossPriceTicks,
+      tpSlPriceSource: tpSlPriceSource,
+      stpMode: stpMode,
+    );
+    final json = await _sendOrderCommand(
+      wsOp: 'order.place',
+      restPath: '/api/v1/trading/orders',
+      payload: payload,
       userId: userId,
       productLine: productLine,
     );
@@ -1547,9 +1572,10 @@ class ApiClient {
     if (postOnly != null) {
       payload['postOnly'] = postOnly;
     }
-    final json = await post(
-      '/api/v1/trading/orders/amend',
-      payload,
+    final json = await _sendOrderCommand(
+      wsOp: 'order.amend',
+      restPath: '/api/v1/trading/orders/amend',
+      payload: payload,
       userId: userId,
       productLine: productLine,
     );
@@ -1575,9 +1601,10 @@ class ApiClient {
     int orderId, {
     String? productLine,
   }) async {
-    final json = await post(
-      '/api/v1/trading/orders/cancel',
-      {'userId': userId, 'orderId': orderId},
+    final json = await _sendOrderCommand(
+      wsOp: 'order.cancel',
+      restPath: '/api/v1/trading/orders/cancel',
+      payload: {'userId': userId, 'orderId': orderId},
       userId: userId,
       productLine: productLine,
     );
@@ -3220,6 +3247,71 @@ class RealtimeClient {
   bool _authenticated = false;
   bool _authenticationRequested = false;
   int? _expectedUserId;
+  int _tradingCommandSeq = 0;
+  final Map<String, _PendingWsCommand> _pendingTradingCommands = {};
+
+  bool get isTradingChannelReady =>
+      !_closing &&
+      _socket != null &&
+      _socket!.readyState == WebSocket.open &&
+      _authenticated &&
+      _expectedUserId != null;
+
+  bool isTradingReadyForUser(int userId) =>
+      isTradingChannelReady && _expectedUserId == userId;
+
+  Future<Map<String, dynamic>> sendTradingCommand({
+    required String op,
+    required String productLine,
+    required int userId,
+    required Map<String, dynamic> data,
+    Duration timeout = const Duration(seconds: 10),
+  }) {
+    final socket = _socket;
+    if (!isTradingReadyForUser(userId) || socket == null) {
+      return Future<Map<String, dynamic>>.error(
+        StateError('WebSocket trading channel is not authenticated'),
+      );
+    }
+    final id = 'ws-ord-${++_tradingCommandSeq}';
+    final completer = Completer<Map<String, dynamic>>();
+    final timer = Timer(timeout, () {
+      final pending = _pendingTradingCommands.remove(id);
+      if (pending != null && !pending.completer.isCompleted) {
+        pending.completer.completeError(
+          TimeoutException('WebSocket trading command timed out', timeout),
+        );
+      }
+    });
+    _pendingTradingCommands[id] = _PendingWsCommand(completer, timer);
+    try {
+      socket.add(
+        jsonEncode({
+          'op': op,
+          'id': id,
+          'productLine': productLine,
+          'data': data,
+        }),
+      );
+    } catch (error, stack) {
+      timer.cancel();
+      _pendingTradingCommands.remove(id);
+      completer.completeError(error, stack);
+    }
+    return completer.future;
+  }
+
+  void _failPendingTradingCommands(Object reason) {
+    if (_pendingTradingCommands.isEmpty) return;
+    final entries = _pendingTradingCommands.values.toList();
+    _pendingTradingCommands.clear();
+    for (final entry in entries) {
+      entry.timer.cancel();
+      if (!entry.completer.isCompleted) {
+        entry.completer.completeError(reason);
+      }
+    }
+  }
   final _c2cEvents = StreamController<Map<String, dynamic>>.broadcast(
     sync: true,
   );
@@ -3522,6 +3614,33 @@ class RealtimeClient {
             _reconcileSubscriptions();
             _reconcileC2c();
           }
+          if (decoded['op'] == 'order.result' ||
+              decoded['op'] == 'order.error') {
+            final commandId = asString(decoded['id']);
+            final pending = _pendingTradingCommands.remove(commandId);
+            if (pending != null) {
+              pending.timer.cancel();
+              if (!pending.completer.isCompleted) {
+                if (decoded['op'] == 'order.result') {
+                  pending.completer.complete(asMap(decoded['data']));
+                } else {
+                  final body = asMap(decoded['data']);
+                  final status = parseInt64(body['httpStatus']) ?? 409;
+                  final errorText = asString(decoded['error']);
+                  final message =
+                      errorText.isNotEmpty
+                          ? errorText
+                          : asString(body['message']).isNotEmpty
+                              ? asString(body['message'])
+                              : 'Order command failed';
+                  pending.completer.completeError(
+                    ApiException(status, message, fromGateway: true),
+                  );
+                }
+              }
+            }
+            return;
+          }
           if (asString(decoded['channel']).startsWith('c2c.')) {
             if (_authenticated &&
                 _c2cOwner == _expectedUserId &&
@@ -3564,6 +3683,9 @@ class RealtimeClient {
         _socket = null;
         _subscription = null;
         _authenticated = false;
+        _failPendingTradingCommands(
+          StateError('WebSocket disconnected before command completed'),
+        );
         _installed.clear();
         _c2cInstalled = false;
         _c2cInstalledConversation = null;
@@ -3638,6 +3760,9 @@ class RealtimeClient {
     _authenticated = false;
     _authenticationRequested = false;
     _expectedUserId = null;
+    _failPendingTradingCommands(
+      StateError('WebSocket closed before command completed'),
+    );
     _installed.clear();
     _c2cInstalled = false;
     _c2cInstalledConversation = null;
@@ -3645,4 +3770,11 @@ class RealtimeClient {
     await socket?.close();
     _closing = false;
   }
+}
+
+class _PendingWsCommand {
+  _PendingWsCommand(this.completer, this.timer);
+
+  final Completer<Map<String, dynamic>> completer;
+  final Timer timer;
 }

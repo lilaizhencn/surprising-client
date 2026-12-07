@@ -1,5 +1,7 @@
 # surprising-client
 
+> **Official Website**: [TokDou](https://tokdou.com) ([English](https://tokdou.com/en)) · **Live Exchange**: [ex.tokdou.com](https://ex.tokdou.com) · **Exchange Backend**: [surprising-ex](https://github.com/lilaizhencn/surprising-ex) · **Docs**: [Architecture Overview](https://tokdou.com/en/tutorials/surprising-ex-four-product-line-architecture-okx-binance-comparison)
+
 ## 邀请与 KOL 合作（2026-10-28）
 
 账户页新增“邀请与合作”，支持推广链接、注册邀请码、已有用户接受邀请、直属合作邀请/比例设置、团队下钻、分币种贡献和到账记录。顶层默认 20%，合作下级继承本分支管理能力，平台停用优先。

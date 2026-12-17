@@ -135,7 +135,7 @@ class _TransferPageState extends State<TransferPage> {
                 ])
                   ListTile(
                     title: LText(
-                      entry == 'FUNDING' ? '资金账户' : productAccountLabel(entry),
+                      entry == 'FUNDING' ? '资金与现货' : productAccountLabel(entry),
                     ),
                     enabled: entry != (from ? target : source),
                     onTap: () {
@@ -268,9 +268,14 @@ class _TransferPageState extends State<TransferPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: LText(
-                            value == 'FUNDING' ? '资金账户' : '交易账户',
-                            style: const TextStyle(fontSize: 16),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: LText(
+                              value == 'FUNDING' ? '资金与现货' : '衍生品账户',
+                              maxLines: 1,
+                              style: const TextStyle(fontSize: 16),
+                            ),
                           ),
                         ),
                         const Icon(Icons.keyboard_arrow_down, size: 18),

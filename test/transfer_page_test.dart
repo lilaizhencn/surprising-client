@@ -56,6 +56,16 @@ void main() {
             );
             await tester.pumpAndSettle();
             expect(find.text('12.345678 USDT'), findsOneWidget);
+            expect(find.text('资金与现货'), findsOneWidget);
+            expect(find.text('衍生品账户'), findsOneWidget);
+            expect(find.text('资金账户'), findsNothing);
+            expect(find.text('交易账户'), findsNothing);
+            await tester.tap(find.byKey(const ValueKey('transfer-account-从')));
+            await tester.pumpAndSettle();
+            expect(find.widgetWithText(ListTile, '资金与现货'), findsOneWidget);
+            expect(find.widgetWithText(ListTile, '现货'), findsNothing);
+            await tester.tap(find.widgetWithText(ListTile, '资金与现货'));
+            await tester.pumpAndSettle();
             final from = tester.getRect(
               find.byKey(const ValueKey('transfer-account-从')),
             );

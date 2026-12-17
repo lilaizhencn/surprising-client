@@ -179,13 +179,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('asset-account-funding')));
       await tester.pumpAndSettle();
       expect(find.text('资产明细同步中'), findsNothing);
-      expect(find.text('资金账户同步中'), findsNothing);
+      expect(find.text('资金与现货同步中'), findsNothing);
       expect(find.text('暂无资产'), findsNothing);
       expect(find.byKey(const ValueKey('asset-coin-USDT')), findsOneWidget);
       state.walletReady = false;
       state.notifyListeners();
       await tester.pump();
-      expect(find.text('资金账户同步中'), findsOneWidget);
+      expect(find.text('资金与现货同步中'), findsOneWidget);
       expect(find.text('暂无资产'), findsNothing);
       await tester.pumpWidget(const SizedBox());
       state.dispose();

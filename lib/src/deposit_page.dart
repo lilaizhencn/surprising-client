@@ -714,7 +714,7 @@ class _MobileDepositPageState extends State<MobileDepositPage> {
                       ),
                       onTap: _back,
                     ),
-                    _info('充币账户', const LText('资金账户')),
+                    _info('充币账户', const LText('资金与现货')),
                     _info('最小充币额', Text('${route?['minDeposit']} $symbol')),
                     _info('所需确认数', Text('${route?['confirmations']}')),
                     _info(

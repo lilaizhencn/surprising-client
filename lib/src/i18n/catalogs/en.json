@@ -3453,5 +3453,11 @@
   "默认只有读取权限。交易或提币权限必须设置 IP 白名单。": "only has read permission by default.The IP whitelist must be set for transaction or currency withdrawal permissions.",
   "，流水号 {p0}": ", serial number {p0}",
   "，请先查询，勿另建订单或广告。": ", please inquire first and do not create another order or advertisement.",
-  "：上级额度的": ": Superior quota"
+  "：上级额度的": ": Superior quota",
+  "暂无可提币资产，请先刷新资金与现货": "No assets available to withdraw. Refresh Funding & Spot first.",
+  "衍生品账户": "Derivatives account",
+  "资金与现货": "Funding & Spot",
+  "资金与现货加载失败，请重试": "Failed to load Funding & Spot. Please retry.",
+  "资金与现货同步中": "Syncing Funding & Spot",
+  "资金与现货流水": "Funding & Spot ledger"
 }

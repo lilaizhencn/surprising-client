@@ -3455,6 +3455,12 @@ const Set<String> clientSourceMessages = {
   "，流水号 {p0}",
   "，请先查询，勿另建订单或广告。",
   "：上级额度的",
+  "暂无可提币资产，请先刷新资金与现货",
+  "衍生品账户",
+  "资金与现货",
+  "资金与现货加载失败，请重试",
+  "资金与现货同步中",
+  "资金与现货流水",
 };
 const Map<String, Map<String, String>> clientMessageCatalogs = {
   "en": {
@@ -7785,6 +7791,13 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，请先查询，勿另建订单或广告。":
         ", please inquire first and do not create another order or advertisement.",
     "：上级额度的": ": Superior quota",
+    "暂无可提币资产，请先刷新资金与现货":
+        "No assets available to withdraw. Refresh Funding & Spot first.",
+    "衍生品账户": "Derivatives account",
+    "资金与现货": "Funding & Spot",
+    "资金与现货加载失败，请重试": "Failed to load Funding & Spot. Please retry.",
+    "资金与现货同步中": "Syncing Funding & Spot",
+    "资金与现货流水": "Funding & Spot ledger",
   },
   "zh": {
     " · 买方实收": " · 买方实收",
@@ -9736,8 +9749,7 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "{p0}暂无可交易合约": "{p0}暂无可交易合约",
     "{p0}触发 {p1}": "{p0}触发 {p1}",
     "{p0}，重试": "{p0}，重试",
-    "© 2026 AETERN. All rights reserved.":
-        "© 2026 AETERN。保留所有权利。",
+    "© 2026 AETERN. All rights reserved.": "© 2026 AETERN。保留所有权利。",
     "· Memo/Tag:": "· 备注 / 标签：",
     "· 买方实收": "· 买方实收",
     "· 剩余": "· 剩余",
@@ -11544,6 +11556,12 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，流水号 {p0}": "，流水号 {p0}",
     "，请先查询，勿另建订单或广告。": "，请先查询，勿另建订单或广告。",
     "：上级额度的": "：上级额度的",
+    "暂无可提币资产，请先刷新资金与现货": "暂无可提币资产，请先刷新资金与现货",
+    "衍生品账户": "衍生品账户",
+    "资金与现货": "资金与现货",
+    "资金与现货加载失败，请重试": "资金与现货加载失败，请重试",
+    "资金与现货同步中": "资金与现货同步中",
+    "资金与现货流水": "资金与现货流水",
   },
   "zh-TW": {
     " · 买方实收": " · 買方實收",
@@ -13495,8 +13513,7 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "{p0}暂无可交易合约": "{p0}暫無可交易合約",
     "{p0}触发 {p1}": "{p0}觸發 {p1}",
     "{p0}，重试": "{p0}，重試",
-    "© 2026 AETERN. All rights reserved.":
-        "© 2026 AETERN。保留所有權利。",
+    "© 2026 AETERN. All rights reserved.": "© 2026 AETERN。保留所有權利。",
     "· Memo/Tag:": "· 備註 / 標籤：",
     "· 买方实收": "· 買方實收",
     "· 剩余": "· 剩餘",
@@ -15303,6 +15320,12 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，流水号 {p0}": "，流水號 {p0}",
     "，请先查询，勿另建订单或广告。": "，請先查詢，勿另建訂單或廣告。",
     "：上级额度的": "：上級額度的",
+    "暂无可提币资产，请先刷新资金与现货": "暫無可提幣資產，請先重新整理資金與現貨",
+    "衍生品账户": "衍生品帳戶",
+    "资金与现货": "資金與現貨",
+    "资金与现货加载失败，请重试": "資金與現貨載入失敗，請重試",
+    "资金与现货同步中": "資金與現貨同步中",
+    "资金与现货流水": "資金與現貨流水",
   },
   "es": {
     " · 买方实收": " · Comprado por el comprador",
@@ -19777,6 +19800,13 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，流水号 {p0}": ", número de serie {p0}",
     "，请先查询，勿另建订单或广告。": ", consulte primero y no cree otro pedido o anuncio.",
     "：上级额度的": ": Cuota superior",
+    "暂无可提币资产，请先刷新资金与现货":
+        "No hay activos para retirar. Actualiza fondos y spot primero.",
+    "衍生品账户": "Cuenta de derivados",
+    "资金与现货": "Fondos y spot",
+    "资金与现货加载失败，请重试": "No se pudieron cargar los fondos y spot. Reinténtalo.",
+    "资金与现货同步中": "Sincronizando fondos y spot",
+    "资金与现货流水": "Movimientos de fondos y spot",
   },
   "fr": {
     " · 买方实收": " · Acheté par l'acheteur",
@@ -24310,6 +24340,13 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，请先查询，勿另建订单或广告。":
         ", veuillez d'abord vous renseigner et ne pas créer une autre commande ou publicité.",
     "：上级额度的": ": Quota supérieur",
+    "暂无可提币资产，请先刷新资金与现货":
+        "Aucun actif à retirer. Actualisez les fonds et le spot.",
+    "衍生品账户": "Compte de dérivés",
+    "资金与现货": "Fonds et spot",
+    "资金与现货加载失败，请重试": "Échec du chargement des fonds et du spot. Réessayez.",
+    "资金与现货同步中": "Synchronisation des fonds et du spot",
+    "资金与现货流水": "Historique des fonds et du spot",
   },
   "de": {
     " · 买方实收": " · Vom Käufer gekauft",
@@ -28828,6 +28865,14 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，请先查询，勿另建订单或广告。":
         ", bitte erkundigen Sie sich zuerst und geben Sie keine weitere Bestellung oder Anzeige auf.",
     "：上级额度的": ": Überlegenes Kontingent",
+    "暂无可提币资产，请先刷新资金与现货":
+        "Keine auszahlbaren Vermögenswerte. Zuerst Guthaben und Spot aktualisieren.",
+    "衍生品账户": "Derivatekonto",
+    "资金与现货": "Guthaben und Spot",
+    "资金与现货加载失败，请重试":
+        "Guthaben und Spot konnten nicht geladen werden. Bitte erneut versuchen.",
+    "资金与现货同步中": "Guthaben und Spot werden synchronisiert",
+    "资金与现货流水": "Guthaben- und Spot-Verlauf",
   },
   "pt": {
     " · 买方实收": " · Adquirido pelo comprador",
@@ -33244,6 +33289,13 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，请先查询，勿另建订单或广告。":
         ", consulte primeiro e não faça outro pedido ou anúncio.",
     "：上级额度的": ": Cota superior",
+    "暂无可提币资产，请先刷新资金与现货":
+        "Nenhum ativo disponível para saque. Atualize fundos e spot primeiro.",
+    "衍生品账户": "Conta de derivativos",
+    "资金与现货": "Fundos e spot",
+    "资金与现货加载失败，请重试": "Falha ao carregar fundos e spot. Tente novamente.",
+    "资金与现货同步中": "Sincronizando fundos e spot",
+    "资金与现货流水": "Histórico de fundos e spot",
   },
   "ru": {
     " · 买方实收": " · Приобретено покупателем",
@@ -35431,8 +35483,7 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "{p0}暂无可交易合约": "На данный момент нет торгового контракта на  {p0}.",
     "{p0}触发 {p1}": "{p0} триггер {p1}",
     "{p0}，重试": "{p0}, попробуйте еще раз",
-    "© 2026 AETERN. All rights reserved.":
-        "© 2026 AETERN.Все права защищены.",
+    "© 2026 AETERN. All rights reserved.": "© 2026 AETERN.Все права защищены.",
     "· Memo/Tag:": "· Памятка/Тег:",
     "· 买方实收": "· Приобретено покупателем",
     "· 剩余": "· Осталось",
@@ -37640,6 +37691,13 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，请先查询，勿另建订单或广告。":
         ", пожалуйста, сначала спросите и не размещайте еще один заказ или рекламу.",
     "：上级额度的": ": Улучшенная квота",
+    "暂无可提币资产，请先刷新资金与现货":
+        "Нет доступных для вывода активов. Сначала обновите средства и спот.",
+    "衍生品账户": "Счёт деривативов",
+    "资金与现货": "Средства и спот",
+    "资金与现货加载失败，请重试": "Не удалось загрузить средства и спот. Повторите попытку.",
+    "资金与现货同步中": "Синхронизация средств и спота",
+    "资金与现货流水": "История средств и спота",
   },
   "ar": {
     " · 买方实收": " · تم شراؤها من قبل المشتري",
@@ -39782,8 +39840,7 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "{p0}暂无可交易合约": "لا يوجد حاليا أي عقد تداول لـ  {p0}",
     "{p0}触发 {p1}": "{p0} الزناد {p1}",
     "{p0}，重试": "{p0}، حاول مرة أخرى",
-    "© 2026 AETERN. All rights reserved.":
-        "© 2026 AETERN.جميع الحقوق محفوظة.",
+    "© 2026 AETERN. All rights reserved.": "© 2026 AETERN.جميع الحقوق محفوظة.",
     "· Memo/Tag:": "· المذكرة/العلامة:",
     "· 买方实收": "· تم شراؤها من قبل المشتري",
     "· 剩余": "· المتبقي",
@@ -41870,6 +41927,13 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，流水号 {p0}": "، الرقم التسلسلي {p0}",
     "，请先查询，勿另建订单或广告。": "، يرجى الاستفسار أولاً وعدم تقديم طلب أو إعلان آخر.",
     "：上级额度的": ": حصة متفوقة",
+    "暂无可提币资产，请先刷新资金与现货":
+        "لا توجد أصول متاحة للسحب. حدّث التمويل والتداول الفوري أولاً.",
+    "衍生品账户": "حساب المشتقات",
+    "资金与现货": "التمويل والتداول الفوري",
+    "资金与现货加载失败，请重试": "تعذر تحميل التمويل والتداول الفوري. أعد المحاولة.",
+    "资金与现货同步中": "جارٍ مزامنة التمويل والتداول الفوري",
+    "资金与现货流水": "سجل التمويل والتداول الفوري",
   },
   "ja": {
     " · 买方实收": " · 購入者が購入",
@@ -43917,8 +43981,7 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "{p0}暂无可交易合约": "現在、 {p0} の取引契約はありません。",
     "{p0}触发 {p1}": "{p0} トリガー {p1}",
     "{p0}，重试": "{p0}、もう一度試してください",
-    "© 2026 AETERN. All rights reserved.":
-        "© 2026 AETERN.無断転載を禁じます。",
+    "© 2026 AETERN. All rights reserved.": "© 2026 AETERN.無断転載を禁じます。",
     "· Memo/Tag:": "· メモ/タグ:",
     "· 买方实收": "· 購入者が購入",
     "· 剩余": "· 残り",
@@ -45780,6 +45843,12 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，流水号 {p0}": "、シリアル番号 {p0}",
     "，请先查询，勿另建订单或广告。": "、まずお問い合わせください。別の注文や広告を出さないでください。",
     "：上级额度的": ": 優れた割り当て",
+    "暂无可提币资产，请先刷新资金与现货": "出金可能な資産がありません。まず資金・現物を更新してください",
+    "衍生品账户": "デリバティブ口座",
+    "资金与现货": "資金・現物",
+    "资金与现货加载失败，请重试": "資金・現物を読み込めませんでした。再試行してください",
+    "资金与现货同步中": "資金・現物を同期中",
+    "资金与现货流水": "資金・現物の履歴",
   },
   "ko": {
     " · 买方实收": " · 구매자가 구매함",
@@ -47820,8 +47889,7 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "{p0}暂无可交易合约": "현재  {p0}에 대한 거래 계약이 없습니다.",
     "{p0}触发 {p1}": "{p0} 트리거 {p1}",
     "{p0}，重试": "{p0}, 다시 시도하세요",
-    "© 2026 AETERN. All rights reserved.":
-        "© 2026 AETERN.모든 권리 보유.",
+    "© 2026 AETERN. All rights reserved.": "© 2026 AETERN.모든 권리 보유.",
     "· Memo/Tag:": "· 메모/태그:",
     "· 买方实收": "· 구매자가 구매함",
     "· 剩余": "· 남음",
@@ -49681,6 +49749,12 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，流水号 {p0}": ", 일련 번호 {p0}",
     "，请先查询，勿另建订单或广告。": "먼저 문의해 보시고 추가 주문이나 광고는 하지 마세요.",
     "：上级额度的": ": 우수한 할당량",
+    "暂无可提币资产，请先刷新资金与现货": "출금 가능한 자산이 없습니다. 먼저 자금 및 현물을 새로 고침하세요.",
+    "衍生品账户": "파생상품 계정",
+    "资金与现货": "자금 및 현물",
+    "资金与现货加载失败，请重试": "자금 및 현물을 불러오지 못했습니다. 다시 시도하세요.",
+    "资金与现货同步中": "자금 및 현물 동기화 중",
+    "资金与现货流水": "자금 및 현물 내역",
   },
   "hi": {
     " · 买方实收": " · खरीदार द्वारा खरीदा गया",
@@ -51845,8 +51919,7 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "{p0}暂无可交易合约": "{p0} के लिए वर्तमान में कोई व्यापारिक अनुबंध नहीं है",
     "{p0}触发 {p1}": "{p0} ट्रिगर {p1}",
     "{p0}，重试": "{p0}, पुनः प्रयास करें",
-    "© 2026 AETERN. All rights reserved.":
-        "© 2026 AETERN।सर्वाधिकार सुरक्षित।",
+    "© 2026 AETERN. All rights reserved.": "© 2026 AETERN।सर्वाधिकार सुरक्षित।",
     "· Memo/Tag:": "· मेमो/टैग:",
     "· 买方实收": "· खरीदार द्वारा खरीदा गया",
     "· 剩余": "· शेष",
@@ -54009,5 +54082,12 @@ const Map<String, Map<String, String>> clientMessageCatalogs = {
     "，请先查询，勿另建订单或广告。":
         ", कृपया पहले पूछताछ करें और कोई अन्य ऑर्डर या विज्ञापन न बनाएं।",
     "：上级额度的": ": सुपीरियर कोटा",
+    "暂无可提币资产，请先刷新资金与现货":
+        "निकासी के लिए कोई संपत्ति उपलब्ध नहीं है। पहले फंडिंग और स्पॉट रीफ़्रेश करें।",
+    "衍生品账户": "डेरिवेटिव खाता",
+    "资金与现货": "फंडिंग और स्पॉट",
+    "资金与现货加载失败，请重试": "फंडिंग और स्पॉट लोड नहीं हो सके। फिर कोशिश करें।",
+    "资金与现货同步中": "फंडिंग और स्पॉट सिंक हो रहे हैं",
+    "资金与现货流水": "फंडिंग और स्पॉट लेजर",
   },
 };

@@ -365,7 +365,7 @@ class _RechargeAddressPageState extends State<RechargeAddressPage> {
             ),
             RechargeInfoLine(
               label: clientLabel(context, '充值账户'),
-              value: '资金账户',
+              value: clientLabel(context, '资金与现货'),
             ),
             RechargeInfoLine(
               label: clientLabel(context, '最小充币金额'),

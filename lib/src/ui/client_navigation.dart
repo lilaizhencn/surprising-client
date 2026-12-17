@@ -61,37 +61,41 @@ class ExchangeBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = _exchangeItems(context);
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final bottomMargin = bottomInset > 0
-        ? (bottomInset - 14).clamp(8.0, 22.0)
-        : 10.0;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 4, 20, bottomMargin),
-      child: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: ClientGlassSurface(
-            radius: 28,
-            child: SizedBox(
-              height: 68,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        child: _ExchangeNavButton(
-                          item: items[i],
-                          selected: selectedIndex == i,
-                          showLabel: true,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onSelected(i);
-                          },
+    // The floating bar is drawn edge-to-edge; reserve the complete system
+    // navigation inset (gesture or three-button), without subtracting/capping it.
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: ClientGlassSurface(
+              radius: 28,
+              child: SizedBox(
+                height: 68,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        Expanded(
+                          child: _ExchangeNavButton(
+                            item: items[i],
+                            selected: selectedIndex == i,
+                            showLabel: true,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              onSelected(i);
+                            },
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -207,7 +211,9 @@ class _ExchangeNavButton extends StatelessWidget {
                     ),
                     child: Icon(
                       selected ? item.selectedIcon : item.icon,
-                      color: selected ? colors.primary : colors.onSurfaceVariant,
+                      color: selected
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
                       size: showLabel ? 24 : 26,
                     ),
                   ),
@@ -222,7 +228,9 @@ class _ExchangeNavButton extends StatelessWidget {
                             ? colors.onSurface
                             : colors.onSurfaceVariant,
                         fontSize: 11,
-                        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                        fontWeight: selected
+                            ? FontWeight.w800
+                            : FontWeight.w600,
                       ),
                     ),
                   ],

@@ -121,7 +121,7 @@ class _WithdrawalPageState extends State<WithdrawalPage> {
             children: [
               RechargeHeader(title: clientLabel(context, '提币')),
               const SizedBox(height: 40),
-              const EmptyState(text: '暂无可提币资产，请先刷新资金账户'),
+              const EmptyState(text: '暂无可提币资产，请先刷新资金与现货'),
               const SizedBox(height: 16),
               PrimaryAction(
                 label: state.loadingPrivate ? '刷新中…' : '刷新资产',

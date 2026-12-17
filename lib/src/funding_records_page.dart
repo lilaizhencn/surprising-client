@@ -30,7 +30,7 @@ class FundingRecordsPage extends StatefulWidget {
 
 class _FundingRecordsPageState extends State<FundingRecordsPage> {
   static const categories = {
-    'funding-ledger': '资金账户流水',
+    'funding-ledger': '资金与现货流水',
     'product-ledger': '交易账户流水',
     'delivery-ledger': '交割现金流水',
     'option-exercise': '期权行权现金流水',

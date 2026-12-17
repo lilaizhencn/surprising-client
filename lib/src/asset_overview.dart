@@ -27,8 +27,8 @@ class _AssetOverviewState extends State<AssetOverview> {
 
   Map<String, String> get labels => {
     'overview': '总览',
-    'funding': '资金账户',
-    'trading': '交易账户',
+    'funding': '资金与现货',
+    'trading': '衍生品账户',
     for (final p in ProductMode.values.where((p) => !p.isSpot))
       p.accountType: p.label,
   };
@@ -135,7 +135,7 @@ class _AssetOverviewState extends State<AssetOverview> {
         for (final a in state.walletPortfolio.assets) {
           add(
             a.symbol,
-            '资金账户',
+            '资金与现货',
             a.totalBalance,
             a.availableBalance,
             a.lockedBalance,
@@ -221,9 +221,14 @@ class _AssetOverviewState extends State<AssetOverview> {
                   color: account == key ? colors.onSurface : muted,
                 ),
                 const SizedBox(height: 10),
-                LText(
-                  labels[key]!,
-                  style: TextStyle(color: muted, fontSize: 15),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: LText(
+                    labels[key]!,
+                    maxLines: 1,
+                    style: TextStyle(color: muted, fontSize: 15),
+                  ),
                 ),
                 const SizedBox(height: 18),
                 FittedBox(
@@ -356,7 +361,9 @@ class _AssetOverviewState extends State<AssetOverview> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: LText(
-              account == 'funding' ? state.walletError ?? '资金账户同步中' : '资产明细同步中',
+              account == 'funding'
+                  ? state.walletError ?? '资金与现货同步中'
+                  : '资产明细同步中',
               style: TextStyle(color: muted),
             ),
           ),

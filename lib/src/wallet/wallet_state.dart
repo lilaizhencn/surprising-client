@@ -551,7 +551,7 @@ class WalletState {
       await refreshAssetPrices();
       if (current()) ready = true;
     } catch (_) {
-      if (current()) loadError = '资金账户加载失败，请重试';
+      if (current()) loadError = '资金与现货加载失败，请重试';
     } finally {
       if (current()) onChanged();
     }

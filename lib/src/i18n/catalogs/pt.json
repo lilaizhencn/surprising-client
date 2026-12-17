@@ -3453,5 +3453,11 @@
   "默认只有读取权限。交易或提币权限必须设置 IP 白名单。": "possui apenas permissão de leitura por padrão.A lista branca de IP deve ser definida para permissões de transação ou retirada de moeda.",
   "，流水号 {p0}": ", número de série {p0}",
   "，请先查询，勿另建订单或广告。": ", consulte primeiro e não faça outro pedido ou anúncio.",
-  "：上级额度的": ": Cota superior"
+  "：上级额度的": ": Cota superior",
+  "暂无可提币资产，请先刷新资金与现货": "Nenhum ativo disponível para saque. Atualize fundos e spot primeiro.",
+  "衍生品账户": "Conta de derivativos",
+  "资金与现货": "Fundos e spot",
+  "资金与现货加载失败，请重试": "Falha ao carregar fundos e spot. Tente novamente.",
+  "资金与现货同步中": "Sincronizando fundos e spot",
+  "资金与现货流水": "Histórico de fundos e spot"
 }

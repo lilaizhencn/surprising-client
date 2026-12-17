@@ -9,6 +9,8 @@ import 'package:surprising_client/src/app_state.dart';
 import 'package:surprising_client/src/asset_overview.dart';
 import 'package:surprising_client/src/exchange_widgets.dart';
 import 'package:surprising_client/src/models.dart';
+import 'package:surprising_client/src/i18n/client_messages.dart';
+import 'package:surprising_client/src/i18n/messages.g.dart';
 import 'package:surprising_client/src/realtime_state.dart';
 import 'support/portfolio_income_fixture.dart' show IncomeApi;
 
@@ -33,6 +35,31 @@ WalletPortfolio portfolio(double value) => WalletPortfolio.fromJson({
 });
 
 void main() {
+  test(
+    'account presentation labels preserve wire identifiers and translations',
+    () {
+      expect(productAccountLabel('FUNDING'), '资金与现货');
+      expect(productAccountLabel('SPOT'), '现货');
+      expect(productAccountLabel('USDT_PERPETUAL'), 'U本位永续');
+      expect(productAccountLabel('OPTION'), '期权');
+      for (final locale in clientMessageCatalogs.keys) {
+        for (final source in [
+          '资金与现货',
+          '衍生品账户',
+          '资金与现货流水',
+          '资金与现货同步中',
+          '资金与现货加载失败，请重试',
+          '暂无可提币资产，请先刷新资金与现货',
+        ]) {
+          expect(clientSourceMessages, contains(source));
+          expect(clientMessageCatalogs[locale], contains(source));
+          expect(translateClientLabel(source, locale), isNotEmpty);
+        }
+      }
+      expect(translateClientLabel('资金与现货', 'en'), 'Funding & Spot');
+      expect(translateClientLabel('衍生品账户', 'en'), 'Derivatives account');
+    },
+  );
   test('one ready product can be valued while total remains unavailable', () {
     final s = AppState(
       initialSession: session,
@@ -124,7 +151,7 @@ void main() {
       tester.widget<Text>(find.byKey(const ValueKey('asset-total'))).data,
       '17.00',
     );
-    expect(find.text('资金账户'), findsOneWidget);
+    expect(find.text('资金与现货'), findsOneWidget);
     expect(find.widgetWithText(ListTile, '现货'), findsNothing);
     expect(s.productBalancesUsdt(includeSpot: false), 5);
     await tester.pumpWidget(
@@ -233,6 +260,10 @@ void main() {
           tester.widget<Text>(find.byKey(const ValueKey('asset-total'))).data,
           '—',
         );
+        expect(find.text('资金与现货'), findsOneWidget);
+        expect(find.text('衍生品账户'), findsOneWidget);
+        expect(find.text('资金账户'), findsNothing);
+        expect(find.text('交易账户'), findsNothing);
         await tester.tap(find.byKey(const ValueKey('asset-account-funding')));
         await tester.pumpAndSettle();
         expect(
@@ -262,7 +293,7 @@ void main() {
           tester.widget<Text>(find.byKey(const ValueKey('asset-total'))).data,
           '35.00',
         );
-        expect(find.text('资金账户 · USDT'), findsNothing);
+        expect(find.text('资金与现货 · USDT'), findsNothing);
         expect(find.text('5'), findsOneWidget);
         expect(s.mode, ProductMode.linear);
         expect(tester.takeException(), isNull);

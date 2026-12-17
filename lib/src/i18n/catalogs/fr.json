@@ -3453,5 +3453,11 @@
   "默认只有读取权限。交易或提币权限必须设置 IP 白名单。": "dispose uniquement d'une autorisation de lecture par défaut.La liste blanche IP doit être définie pour les autorisations de transaction ou de retrait de devises.",
   "，流水号 {p0}": ", numéro de série {p0}",
   "，请先查询，勿另建订单或广告。": ", veuillez d'abord vous renseigner et ne pas créer une autre commande ou publicité.",
-  "：上级额度的": ": Quota supérieur"
+  "：上级额度的": ": Quota supérieur",
+  "暂无可提币资产，请先刷新资金与现货": "Aucun actif à retirer. Actualisez les fonds et le spot.",
+  "衍生品账户": "Compte de dérivés",
+  "资金与现货": "Fonds et spot",
+  "资金与现货加载失败，请重试": "Échec du chargement des fonds et du spot. Réessayez.",
+  "资金与现货同步中": "Synchronisation des fonds et du spot",
+  "资金与现货流水": "Historique des fonds et du spot"
 }

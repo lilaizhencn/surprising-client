@@ -6,6 +6,14 @@ Flutter client for [Surprising Exchange](https://ex.tokdou.com) on iOS and Andro
 - Exchange: [ex.tokdou.com](https://ex.tokdou.com)
 - API: `https://ex-api.tokdou.com`
 
+## Related Projects
+
+| Application | Repository | Local path when cloned alongside this project |
+| --- | --- | --- |
+| Exchange backend | [surprising-ex](https://github.com/lilaizhencn/surprising-ex) | `../surprising-ex/` |
+| Trading web app | [surprising-ex-web](https://github.com/lilaizhencn/surprising-ex-web) | `../surprising-ex-web/` |
+| Admin console | [surprising-admin-web](https://github.com/lilaizhencn/surprising-admin-web) | `../surprising-admin-web/` |
+
 ## Scope
 
 - Spot, USDT-margined and coin-margined perpetuals, USDT-margined and coin-margined delivery, and options. A product with no instruments keeps its page and shows an empty state.

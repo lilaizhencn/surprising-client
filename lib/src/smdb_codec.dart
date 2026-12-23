@@ -122,7 +122,42 @@ final class SmdbCodec {
     ).toIso8601String();
 
     final Object? data;
-    if (chCode == 3) {
+    if (chCode == 1) {
+      final version = r.readString();
+      final entityId = r.readString();
+      final candle = _readCandle(
+        r,
+        instrumentId,
+        period.isNotEmpty ? period : entityId,
+      );
+      data = {'version': version, 'entityId': entityId, 'value': candle};
+    } else if (chCode == 2) {
+      final version = r.readString();
+      final entityId = r.readString();
+      final tradeId = r.readString();
+      final tradeInstrumentId = r.readString();
+      final priceTicks = r.readInt64();
+      final quantitySteps = r.readInt64();
+      final coreSequence = r.readString();
+      final side = r.readUint8() == 1 ? 'SELL' : 'BUY';
+      final tradeMs = r.readInt64();
+      data = {
+        'version': version,
+        'entityId': entityId,
+        'value': {
+          'tradeId': tradeId,
+          'instrumentId': tradeInstrumentId,
+          'priceTicks': priceTicks,
+          'quantitySteps': quantitySteps,
+          'coreSequence': coreSequence,
+          'side': side,
+          'eventTime': DateTime.fromMillisecondsSinceEpoch(
+            tradeMs,
+            isUtc: true,
+          ).toIso8601String(),
+        },
+      };
+    } else if (chCode == 3) {
       final version = r.readString();
       final entityId = r.readString();
       final updateType = r.readUint8() == 1 ? 'DELTA' : 'SNAPSHOT';
@@ -158,6 +193,44 @@ final class SmdbCodec {
           'asks': asks,
         },
       };
+    } else if (chCode == 4) {
+      final version = r.readString();
+      final entityId = r.readString();
+      Map<String, dynamic>? readLevel() => r.readUint8() == 1
+          ? {
+              'priceTicks': r.readInt64(),
+              'quantitySteps': r.readInt64(),
+              'orderCount': r.readInt64(),
+            }
+          : null;
+      final bid = readLevel();
+      final ask = readLevel();
+      data = {
+        'version': version,
+        'entityId': entityId,
+        'value': {'bid': bid, 'ask': ask},
+      };
+    } else if (chCode == 8) {
+      final oiInstrument = r.readString();
+      final ready = r.readUint8() == 1;
+      final openInterestSteps = r.readInt64().toString();
+      final sequence = r.readInt64().toString();
+      data = ready
+          ? {
+              'instrumentId': oiInstrument,
+              'status': 'READY',
+              'openInterestSteps': openInterestSteps,
+              'sequence': sequence,
+            }
+          : {'instrumentId': oiInstrument, 'status': 'UNAVAILABLE'};
+    } else if (chCode == 9) {
+      final count = r.readInt32();
+      final quotes = List<Map<String, String>>.generate(
+        count,
+        (_) => {'instrumentId': r.readString(), 'price': r.readString()},
+        growable: false,
+      );
+      data = {'quotes': quotes};
     } else {
       final bodyLen = r.readInt32();
       final bodyBytes = r.readBytes(bodyLen);

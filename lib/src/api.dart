@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'models.dart';
+import 'smdb_codec.dart';
 import 'option_market.dart';
 import 'account_records.dart';
 import 'c2c_models.dart';
@@ -2891,10 +2892,17 @@ class ApiClient {
       request.write(jsonEncode(body));
     }
     final response = await request.close();
-    final payload = utf8.decode(
-      await scope.read(response, maxBytes: maxResponseBytes),
-    );
+    final rawBytes = await scope.read(response, maxBytes: maxResponseBytes);
     scope.checkActive();
+    if (response.statusCode >= 200 &&
+        response.statusCode < 300 &&
+        SmdbCodec.isSmdb(rawBytes)) {
+      return normalizeInstruments(
+        SmdbCodec.decodeRest(rawBytes),
+        productLine,
+      );
+    }
+    final payload = utf8.decode(rawBytes);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException.response(
         response,
@@ -3564,19 +3572,30 @@ class RealtimeClient {
       (message) {
         if (generation != _connectionGeneration) return;
         try {
-          if (message is! String) {
-            unawaited(socket.close(WebSocketStatus.unsupportedData, '仅支持文本消息'));
+          final Map<String, dynamic> decoded;
+          if (message is List<int>) {
+            if (message.length > 32 * 1024 * 1024) {
+              unawaited(socket.close(WebSocketStatus.messageTooBig, '二进制消息超过限制'));
+              throw const FormatException('实时消息超过大小限制');
+            }
+            final bytes = message is Uint8List
+                ? message
+                : Uint8List.fromList(message);
+            decoded = SmdbCodec.decodeWsEvent(bytes);
+          } else if (message is String) {
+            if (_messageTooLarge(message)) {
+              unawaited(socket.close(WebSocketStatus.messageTooBig, '文本消息超过限制'));
+              throw const FormatException('实时消息超过大小限制');
+            }
+            final raw = jsonDecode(message);
+            if (raw is! Map<String, dynamic>) {
+              throw const FormatException('实时消息结构无效');
+            }
+            decoded = raw;
+          } else {
+            unawaited(socket.close(WebSocketStatus.unsupportedData, '不支持的消息类型'));
             throw const FormatException('实时消息类型不受支持');
           }
-          if (_messageTooLarge(message)) {
-            unawaited(socket.close(WebSocketStatus.messageTooBig, '文本消息超过限制'));
-            throw const FormatException('实时消息超过大小限制');
-          }
-          final raw = jsonDecode(message);
-          if (raw is! Map<String, dynamic>) {
-            throw const FormatException('实时消息结构无效');
-          }
-          final decoded = raw;
           if (decoded['op'] == 'error') {
             final error = asMap(decoded['data']);
             if (const [

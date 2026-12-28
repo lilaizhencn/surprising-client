@@ -224,15 +224,15 @@ String bboPriceModeLabel(String mode) => switch (mode) {
 };
 
 void validateOrderPolicy(String type, String tif, bool postOnly, String? bbo) {
-  if (!['LIMIT', 'MARKET'].contains(type) ||
-      !['GTC', 'IOC', 'FOK', 'GTX'].contains(tif)) {
+  if (!['LIMIT', 'MARKET', 'MARKET_TO_LIMIT', 'PEGGED'].contains(type) ||
+      !['GTC', 'IOC', 'FOK', 'GTX', 'GTD', 'DAY'].contains(tif)) {
     throw const FormatException('请选择有效的委托方式');
   }
   if (type == 'MARKET' &&
       (!['IOC', 'FOK'].contains(tif) || postOnly || bbo != null)) {
     throw const FormatException('市价单仅支持 IOC/FOK，不能使用只挂单或 BBO');
   }
-  if (postOnly && !['GTC', 'GTX'].contains(tif)) {
+  if (postOnly && !['GTC', 'GTX', 'GTD', 'DAY'].contains(tif)) {
     throw const FormatException('只挂单不能与 IOC/FOK 同时使用');
   }
   if (bbo != null && !bboPriceModes.contains(bbo)) {
@@ -575,12 +575,26 @@ class Instrument {
   bool get isExpiring => mode.isExpiring;
   String get contractLabel => mode.contractLabel;
 
-  bool canPlaceOrder({required bool reduceOnly}) => isOption
-      ? status == 'TRADING' &&
-            expiryTime != null &&
-            expiryTime!.isAfter(DateTime.now().toUtc())
-      : status == 'TRADING' ||
-            (isDelivery && status == 'SETTLING' && reduceOnly);
+  static const Duration preExpiryCloseOnlyWindow = Duration(minutes: 10);
+
+  bool isInPreExpiryCloseOnlyWindow({DateTime? now}) {
+    if (!isExpiring || expiryTime == null) return false;
+    final current = now ?? DateTime.now().toUtc();
+    return expiryTime!.isAfter(current) &&
+        !current.isBefore(expiryTime!.subtract(preExpiryCloseOnlyWindow));
+  }
+
+  bool canPlaceOrder({required bool reduceOnly}) {
+    if (isInPreExpiryCloseOnlyWindow()) {
+      return status == 'TRADING' && reduceOnly;
+    }
+    return isOption
+        ? status == 'TRADING' &&
+              expiryTime != null &&
+              expiryTime!.isAfter(DateTime.now().toUtc())
+        : status == 'TRADING' ||
+              (isDelivery && status == 'SETTLING' && reduceOnly);
+  }
 
   /// Conditional protection cannot be introduced during settlement or after expiry.
   bool canPlaceTrigger({DateTime? now}) =>

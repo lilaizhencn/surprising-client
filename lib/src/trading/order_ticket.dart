@@ -150,7 +150,7 @@ class OrderTicket extends StatelessWidget {
               builder: (context, constraints) {
                 final orderTypeField = SmallDropdown(
                   value: orderType,
-                  values: const ['LIMIT', 'MARKET'],
+                  values: const ['LIMIT', 'MARKET', 'MARKET_TO_LIMIT', 'PEGGED'],
                   labelBuilder: orderTypeLabel,
                   onChanged: onOrderType,
                 );
@@ -158,7 +158,7 @@ class OrderTicket extends StatelessWidget {
                   value: timeInForce,
                   values: orderType == 'MARKET'
                       ? const ['IOC', 'FOK']
-                      : const ['GTC', 'IOC', 'FOK', 'GTX'],
+                      : const ['GTC', 'IOC', 'FOK', 'GTX', 'GTD', 'DAY'],
                   labelBuilder: timeInForceLabel,
                   onChanged: onTimeInForce,
                 );

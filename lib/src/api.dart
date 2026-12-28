@@ -1451,6 +1451,8 @@ class ApiClient {
     int? stopLossPriceTicks,
     String? tpSlPriceSource,
     String? stpMode,
+    int? expireTimeEpochMs,
+    String? pegPriceType,
   }) async {
     final payload = _orderPayload(
       userId: userId,
@@ -1470,6 +1472,8 @@ class ApiClient {
       stopLossPriceTicks: stopLossPriceTicks,
       tpSlPriceSource: tpSlPriceSource,
       stpMode: stpMode,
+      expireTimeEpochMs: expireTimeEpochMs,
+      pegPriceType: pegPriceType,
     );
     final json = await _sendOrderCommand(
       wsOp: 'order.place',
@@ -2329,6 +2333,22 @@ class ApiClient {
     }
   }
 
+  Future<Map<String, dynamic>?> portfolioMargin(
+    int userId, {
+    String? productLine,
+  }) async {
+    try {
+      return await get(
+        '/api/v1/risk/portfolio-margin',
+        query: {'userId': '$userId'},
+        userId: userId,
+        productLine: productLine,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<List<LiquidationOrder>> liquidationOrders(
     int userId, {
     String? productLine,
@@ -2366,6 +2386,8 @@ class ApiClient {
     int? stopLossPriceTicks,
     String? tpSlPriceSource,
     String? stpMode,
+    int? expireTimeEpochMs,
+    String? pegPriceType,
   }) {
     validateOrderPolicy(orderType, timeInForce, postOnly, bboPriceMode);
     return {
@@ -2376,10 +2398,15 @@ class ApiClient {
       'side': side,
       'orderType': orderType,
       'timeInForce': timeInForce,
-      'priceTicks': orderType == 'MARKET' || bboPriceMode != null
+      'priceTicks': orderType == 'MARKET' ||
+              orderType == 'MARKET_TO_LIMIT' ||
+              orderType == 'PEGGED' ||
+              bboPriceMode != null
           ? 0
           : priceTicks,
       'bboPriceMode': ?bboPriceMode,
+      'expireTimeEpochMs': ?expireTimeEpochMs,
+      'pegPriceType': ?pegPriceType,
       'quantitySteps': quantitySteps,
       'marginMode': marginMode,
       'positionSide': positionSide,

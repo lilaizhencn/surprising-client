@@ -94,7 +94,8 @@ class SurprisingTokens extends ThemeExtension<SurprisingTokens> {
     colors: [auroraCyan, auroraViolet, auroraAcid],
   );
 
-  // 4px Grid Spacing
+  // 4px Grid Spacing (Carbon 2x Grid + M3/HIG 4/8dp)
+  static const double space0 = 0.0;
   static const double space1 = 4.0;
   static const double space2 = 8.0;
   static const double space3 = 12.0;
@@ -105,6 +106,19 @@ class SurprisingTokens extends ThemeExtension<SurprisingTokens> {
   static const double space10 = 40.0;
   static const double space12 = 48.0;
   static const double space16 = 64.0;
+  static const double spaceHalf = 2.0;
+
+  // Control heights & Platform Touch Targets (Apple HIG 44pt / Material 3 48dp)
+  static const double controlSm = 28.0;
+  static const double controlMd = 36.0;
+  static const double controlLg = 44.0;
+  static const double touchMinIos = 44.0;
+  static const double touchMinAndroid = 48.0;
+
+  // Material Design 3 Window Size Classes
+  static const double bpCompact = 600.0;
+  static const double bpMedium = 840.0;
+  static const double bpExpanded = 1200.0;
 
   // Radii
   static const double radius2xs = 2.0;

@@ -173,11 +173,11 @@ class SurprisingTokens extends ThemeExtension<SurprisingTokens> {
   };
 
   static const darkSpace = SurprisingTokens(
-    bgVoid: Color(0xFF0B0C0E),
-    bgElevated1: Color(0xFF141518),
-    bgElevated2: Color(0xFF1C1E22),
-    bgElevated3: Color(0xFF25272C),
-    bgElevated4: Color(0xFF2F3238),
+    bgVoid: Color(0xFF000000),
+    bgElevated1: Color(0xFF070708),
+    bgElevated2: Color(0xFF111113),
+    bgElevated3: Color(0xFF19191C),
+    bgElevated4: Color(0xFF222226),
     auroraCyan: Color(0xFF00E5FF),
     auroraMagenta: Color(0xFFFF2BD6),
     auroraViolet: Color(0xFF7C4DFF),

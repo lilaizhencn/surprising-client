@@ -101,6 +101,8 @@ class ApiClient {
 
   Future<String> Function()? deviceIdLoader;
   Future<String>? _deviceId;
+  Future<String?> Function()? deviceNameLoader;
+  Future<String>? _deviceName;
 
   static String newDeviceId() {
     final random = math.Random.secure();
@@ -129,6 +131,24 @@ class ApiClient {
             _deviceId = null;
             Error.throwWithStackTrace(error, stack);
           });
+
+  Future<String> resolveDeviceName() => _deviceName ??=
+      Future<String?>.sync(() => deviceNameLoader?.call())
+          .catchError((Object _) => null)
+          .then((value) {
+            final cleaned = value?.trim() ?? '';
+            if (cleaned.isNotEmpty) return cleaned;
+            return _fallbackDeviceName();
+          });
+
+  static String _fallbackDeviceName() {
+    if (Platform.isIOS) return 'iPhone · iOS';
+    if (Platform.isAndroid) return 'Android';
+    if (Platform.isMacOS) return 'Mac · macOS';
+    if (Platform.isWindows) return 'Windows PC';
+    if (Platform.isLinux) return 'Linux PC';
+    return 'Surprising App';
+  }
 
   Future<void> Function()? onSessionExpired;
   void Function()? onLegalReviewRequired;
@@ -2889,6 +2909,7 @@ class ApiClient {
       queryParameters: query == null || query.isEmpty ? null : query,
     );
     final deviceId = await resolveDeviceId();
+    final deviceName = await resolveDeviceName();
     scope.checkActive();
     final request = await scope.open(_httpClient.openUrl(method, uri));
     if (token != _accessToken) {
@@ -2896,6 +2917,7 @@ class ApiClient {
     }
     request.headers.contentType = ContentType.json;
     request.headers.set('X-Device-Id', deviceId);
+    request.headers.set('X-Device-Name', deviceName);
     final credentialRequest =
         path.startsWith('/api/v1/auth/') &&
         !const {

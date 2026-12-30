@@ -5,6 +5,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.ActivityCompat
 
 class MainActivity : FlutterFragmentActivity() {
@@ -31,6 +32,43 @@ class MainActivity : FlutterFragmentActivity() {
                     ActivityCompat.requestPermissions(this, permissions, permissionRequestCode)
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "surprising/device-info")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "getDeviceName") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                result.success(resolveAndroidDeviceName())
+            }
+    }
+
+    private fun resolveAndroidDeviceName(): String {
+        val rawManufacturer = (Build.MANUFACTURER ?: "").trim()
+        val rawModel = (Build.MODEL ?: "").trim()
+        val brand = when {
+            rawManufacturer.isEmpty() -> ""
+            rawManufacturer.equals("huawei", ignoreCase = true) -> "HUAWEI"
+            rawManufacturer.equals("oppo", ignoreCase = true) -> "OPPO"
+            rawManufacturer.equals("vivo", ignoreCase = true) -> "vivo"
+            rawManufacturer.equals("oneplus", ignoreCase = true) -> "OnePlus"
+            else -> rawManufacturer.replaceFirstChar { it.uppercase() }
+        }
+        val combinedModel = when {
+            rawModel.isEmpty() && brand.isEmpty() -> "Android"
+            rawModel.isEmpty() -> brand
+            brand.isEmpty() -> rawModel
+            rawModel.startsWith(brand, ignoreCase = true) -> rawModel
+            else -> "$brand $rawModel"
+        }
+        val isTablet = resources.configuration.smallestScreenWidthDp >= 600
+        val typedModel =
+            if (isTablet && !combinedModel.contains("Pad", ignoreCase = true) && !combinedModel.contains("Tab", ignoreCase = true)) {
+                "$combinedModel Tablet"
+            } else {
+                combinedModel
+            }
+        val release = (Build.VERSION.RELEASE ?: "").trim()
+        return if (release.isNotEmpty()) "$typedModel · Android $release" else typedModel
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

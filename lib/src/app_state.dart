@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import 'api.dart';
 import 'models.dart';
@@ -71,7 +72,10 @@ class AppState extends ChangeNotifier {
         notifyListeners();
       }
     };
-    if (apiClient == null) api.deviceIdLoader = _persistentDeviceId;
+    if (apiClient == null) {
+      api.deviceIdLoader = _persistentDeviceId;
+      api.deviceNameLoader = _resolveNativeDeviceName;
+    }
     final initialInstruments = offline
         ? fallbackInstruments()
         : seedInstruments ?? const <Instrument>[];
@@ -830,6 +834,22 @@ class AppState extends ChangeNotifier {
     final created = ApiClient.newDeviceId();
     await settingsStore.write({...values, 'deviceId': created});
     return created;
+  }
+
+  static const MethodChannel _deviceInfoChannel = MethodChannel(
+    'surprising/device-info',
+  );
+
+  Future<String?> _resolveNativeDeviceName() async {
+    try {
+      final result = await _deviceInfoChannel.invokeMethod<String>(
+        'getDeviceName',
+      );
+      final cleaned = result?.trim();
+      return (cleaned != null && cleaned.isNotEmpty) ? cleaned : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<bool> _restoreSettings() async {

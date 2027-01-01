@@ -754,10 +754,77 @@ class AppState extends ChangeNotifier {
     return usdtAmount * rate;
   }
 
+  int? _preferencesSyncedUserId;
+  Map<String, dynamic> kycProfile = const {};
+  bool get isKycExpired {
+    if (kycProfile['status'] == 'EXPIRED') return true;
+    final expiry = DateTime.tryParse('${kycProfile['expiresAt'] ?? ''}');
+    return kycProfile['status'] == 'VERIFIED' &&
+        expiry != null &&
+        !expiry.isAfter(DateTime.now());
+  }
+
+  Future<void> syncPreferencesFromServer() async {
+    final uid = loginUserId;
+    if (offline || !isLoggedIn || uid == null || _preferencesSyncedUserId == uid) {
+      return;
+    }
+    _preferencesSyncedUserId = uid;
+    try {
+      final prefs = await api.userPreferences();
+      if (_disposed || loginUserId != uid) return;
+      var changed = false;
+      final serverLang = prefs['language']?.toString().trim() ?? '';
+      if (serverLang.isNotEmpty) {
+        final mapped = ClientLanguage.fromCode(serverLang);
+        if (mapped != language) {
+          language = mapped;
+          _updatePresentation();
+          unawaited(refreshAnnouncements());
+          changed = true;
+        }
+      }
+      final serverCurrency = prefs['currency']?.toString().trim() ?? '';
+      if (serverCurrency.isNotEmpty) {
+        final mapped = ValuationCurrency.fromCode(serverCurrency);
+        if (mapped != valuationCurrency) {
+          valuationCurrency = mapped;
+          unawaited(refreshValuation(silent: true));
+          changed = true;
+        }
+      }
+      if (changed) {
+        _persistSettings();
+        notifyListeners();
+      }
+    } catch (_) {
+      // Best-effort preference sync; keep local settings on transient failure.
+    }
+  }
+
+  Future<void> refreshKycStatus() async {
+    if (offline || !isLoggedIn) {
+      kycProfile = const {};
+      return;
+    }
+    try {
+      final profile = await api.kycStatus();
+      if (!_disposed) {
+        kycProfile = profile;
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
+
   Future<void> selectValuationCurrency(ValuationCurrency next) async {
     valuationCurrency = next;
     _persistSettings();
     notifyListeners();
+    if (isLoggedIn && !offline) {
+      unawaited(
+        api.saveUserPreferences(currency: next.code).catchError((Object _) => <String, dynamic>{}),
+      );
+    }
     await refreshValuation(silent: true);
   }
 
@@ -966,6 +1033,13 @@ class AppState extends ChangeNotifier {
     language = next;
     _updatePresentation();
     _persistSettings();
+    if (isLoggedIn && !offline) {
+      unawaited(
+        api
+            .saveUserPreferences(language: next.code)
+            .catchError((Object _) => <String, dynamic>{}),
+      );
+    }
     unawaited(refreshAnnouncements());
     notifyListeners();
   }
@@ -1408,6 +1482,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await refreshProductAvailability();
     if (!current()) return;
+    unawaited(syncPreferencesFromServer());
+    unawaited(refreshKycStatus());
     final walletRefresh = refreshWallet();
     final incomeRefresh = refreshPortfolioIncome();
     final scalesRefresh = refreshBalanceScales();

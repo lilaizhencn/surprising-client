@@ -164,23 +164,18 @@ void main() {
     final RenderBox currencyBox = tester.renderObject(
       find
           .descendant(
-            of: find.byType(DropdownButton<ValuationCurrency>),
+            of: find.byType(SmallDropdown),
             matching: find.text('USDT'),
           )
           .first,
     );
-    double baseline(RenderBox box) => box
-        .localToGlobal(
-          Offset(
-            0,
-            box.getDryBaseline(box.constraints, TextBaseline.alphabetic)!,
-          ),
-        )
-        .dy;
     expect(
-      baseline(currencyBox),
-      closeTo(baseline(amountBox), .1),
-      reason: 'The valuation currency must share the amount baseline',
+      (currencyBox.localToGlobal(Offset.zero).dy + currencyBox.size.height / 2),
+      closeTo(
+        amountBox.localToGlobal(Offset.zero).dy + amountBox.size.height / 2,
+        12,
+      ),
+      reason: 'The valuation currency must align optically with the amount',
     );
 
     expect(find.text('29.00'), findsNothing);

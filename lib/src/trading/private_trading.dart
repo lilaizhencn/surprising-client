@@ -11,6 +11,9 @@ import '../spot_algo_order_sheet.dart';
 import '../spot_amend_order_sheet.dart';
 import '../ui/client_colors.dart';
 import '../ui/client_components.dart';
+import 'order_bracket_sheet.dart';
+import 'position_margin_sheet.dart';
+import 'position_tpsl_sheet.dart';
 
 Future<void> confirmSpotCancellation(
   BuildContext context,
@@ -258,9 +261,44 @@ class _PrivateTradingPanelState extends State<PrivateTradingPanel> {
                         );
                       }
                     },
+              onBracket:
+                  state.mode.isSpot ||
+                      state.submittingOrder ||
+                      state.tradingCommandPending
+                  ? null
+                  : () {
+                      final instrument = state.instruments
+                          .where(
+                            (i) =>
+                                i.mode == state.mode &&
+                                i.symbol == order.symbol,
+                          )
+                          .firstOrNull;
+                      if (instrument != null) {
+                        showOrderBracketSheet(
+                          context,
+                          state,
+                          order,
+                          instrument,
+                        );
+                      }
+                    },
               onCancel: state.submittingOrder || state.tradingCommandPending
                   ? null
-                  : () => state.cancelOrder(order),
+                  : () async {
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (_) => AuroraConfirmDialog(
+                          title: '确认撤销该委托？',
+                          message:
+                              '${order.side == 'BUY' ? '买入' : '卖出'} ${order.symbol}（订单 #${order.orderId}）',
+                          confirmLabel: '确认撤单',
+                        ),
+                      );
+                      if (ok == true && context.mounted) {
+                        await state.cancelOrder(order);
+                      }
+                    },
             ),
         ],
         if (!state.isLoggedIn)
@@ -353,9 +391,44 @@ class _PrivateTradingPanelState extends State<PrivateTradingPanel> {
                         );
                       }
                     },
+              onBracket:
+                  state.mode.isSpot ||
+                      state.submittingOrder ||
+                      state.tradingCommandPending
+                  ? null
+                  : () {
+                      final instrument = state.instruments
+                          .where(
+                            (i) =>
+                                i.mode == state.mode &&
+                                i.symbol == order.symbol,
+                          )
+                          .firstOrNull;
+                      if (instrument != null) {
+                        showOrderBracketSheet(
+                          context,
+                          state,
+                          order,
+                          instrument,
+                        );
+                      }
+                    },
               onCancel: state.submittingOrder || state.tradingCommandPending
                   ? null
-                  : () => state.cancelOrder(order),
+                  : () async {
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (_) => AuroraConfirmDialog(
+                          title: '确认撤销该委托？',
+                          message:
+                              '${order.side == 'BUY' ? '买入' : '卖出'} ${order.symbol}（订单 #${order.orderId}）',
+                          confirmLabel: '确认撤单',
+                        ),
+                      );
+                      if (ok == true && context.mounted) {
+                        await state.cancelOrder(order);
+                      }
+                    },
             ),
           ),
           if (state.openOrdersHasMore)
@@ -582,12 +655,14 @@ class OrderRow extends StatelessWidget {
     required this.instrument,
     required this.onCancel,
     this.onAmend,
+    this.onBracket,
     super.key,
   });
   final OrderModel order;
   final Instrument instrument;
   final VoidCallback? onCancel;
   final VoidCallback? onAmend;
+  final VoidCallback? onBracket;
   @override
   Widget build(BuildContext context) {
     final multiplier = instrument.notionalMultiplierUnits;
@@ -621,6 +696,11 @@ class OrderRow extends StatelessWidget {
                   ),
                 ),
               ),
+              if (canCancel &&
+                  !instrument.isSpot &&
+                  order.status != 'PENDING_RESERVE' &&
+                  onBracket != null)
+                TextButton(onPressed: onBracket, child: const LText('止盈止损')),
               if (canCancel &&
                   order.orderType == 'LIMIT' &&
                   order.status != 'PENDING_RESERVE' &&
@@ -955,7 +1035,44 @@ class PositionRow extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
               ),
               TextButton.icon(
-                onPressed: () => unawaited(state.closePosition(position)),
+                onPressed: () =>
+                    showPositionTpSlSheet(context, state, position, instrument),
+                icon: const Icon(Icons.tune_rounded, size: 16),
+                label: const LText('止盈止损'),
+              ),
+              if (!instrument.isOption)
+                TextButton.icon(
+                  onPressed: () => showPositionMarginSheet(
+                    context,
+                    state,
+                    position,
+                    instrument,
+                  ),
+                  style: position.marginMode != 'ISOLATED'
+                      ? TextButton.styleFrom(
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onSurfaceVariant,
+                        )
+                      : null,
+                  icon: const Icon(Icons.account_balance_wallet_outlined, size: 16),
+                  label: const LText('保证金'),
+                ),
+              TextButton.icon(
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => AuroraConfirmDialog(
+                      title: '确认市价平仓？',
+                      message:
+                          '${position.symbol} ${position.isLong ? '多' : '空'} · 数量 ${tradingQuantity(instrument, position.signedQuantitySteps, absolute: true)}',
+                      confirmLabel: '确认平仓',
+                    ),
+                  );
+                  if (ok == true && context.mounted) {
+                    unawaited(state.closePosition(position));
+                  }
+                },
                 icon: const Icon(Icons.logout, size: 16),
                 label: const LText('平仓'),
               ),

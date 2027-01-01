@@ -1,9 +1,11 @@
 import '../i18n/client_messages.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import '../account/kyc_status.dart';
 import '../app_scope.dart';
 import '../app_state.dart';
 import '../exchange_widgets.dart';
+import '../kyc_application_page.dart';
 import '../ui/client_colors.dart';
 import '../ui/client_components.dart';
 import 'wallet_components.dart';
@@ -168,6 +170,14 @@ class _WithdrawalPageState extends State<WithdrawalPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
           children: [
+            KycExpirationBanner(
+              profile: state.kycProfile,
+              onResubmit: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => KycApplicationPage(state: state),
+                ),
+              ),
+            ),
             RechargeHeader(
               title: clientLabel(context, '提币'),
               trailing: IconButton(

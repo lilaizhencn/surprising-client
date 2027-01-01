@@ -191,6 +191,25 @@ class RechargeNetworkPage extends StatelessWidget {
                 symbol: symbol,
                 chain: chain,
                 onTap: () async {
+                  final requiresMemo = const {
+                    'XRP',
+                    'TON',
+                    'XLM',
+                    'EOS',
+                    'ATOM',
+                  }.contains(symbol.toUpperCase());
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => AuroraConfirmDialog(
+                      title: '确认充值网络',
+                      message:
+                          '您选择的充值网络为 ${networkDisplayName(chain, symbol)}（$symbol）。'
+                          '请确保转出平台选择完全一致的主网'
+                          '${requiresMemo ? '，并务必填写 Memo/Tag，遗漏将导致资产无法入账' : '，选错网络将导致资产永久丢失'}。',
+                      confirmLabel: '确认并查看地址',
+                    ),
+                  );
+                  if (confirmed != true || !context.mounted) return;
                   await state.loadDepositAddress(chain: chain, symbol: symbol);
                   if (!context.mounted) return;
                   Navigator.of(context).push(

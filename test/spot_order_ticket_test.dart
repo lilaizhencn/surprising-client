@@ -1833,6 +1833,8 @@ class _SpotApi extends TestApiClient {
     int? stopLossPriceTicks,
     String? tpSlPriceSource,
     String? stpMode,
+    String? pegPriceType,
+    int? expireTimeEpochMs,
   }) async {
     calls++;
     lastClientOrderId = clientOrderId;

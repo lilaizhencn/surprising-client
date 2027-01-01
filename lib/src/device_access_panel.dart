@@ -107,14 +107,50 @@ class _DeviceAccessPanelState extends State<DeviceAccessPanel> {
                 children: [
                   Text(name),
                   if (verified) ...[
-                    TextField(
-                      controller: email,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: clientLabel(context, '邮箱验证码'),
-                      ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: email,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: clientLabel(context, '邮箱验证码'),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          onPressed: confirming
+                              ? null
+                              : () async {
+                                  update(() {
+                                    confirming = true;
+                                    dialogError = null;
+                                  });
+                                  try {
+                                    await widget.state.api
+                                        .issueSecurityChallenge(
+                                          'SECURITY_SETTINGS',
+                                        );
+                                  } catch (_) {
+                                    if (dialog.mounted) {
+                                      update(
+                                        () => dialogError = '验证码发送失败，请重试',
+                                      );
+                                    }
+                                  } finally {
+                                    if (dialog.mounted) {
+                                      update(() => confirming = false);
+                                    }
+                                  }
+                                },
+                          child: const LText('发送'),
+                        ),
+                      ],
                     ),
-                    if (mfaEnabled)
+                    if (mfaEnabled) ...[
+                      const SizedBox(height: 8),
                       TextField(
                         controller: totp,
                         keyboardType: TextInputType.number,
@@ -122,30 +158,7 @@ class _DeviceAccessPanelState extends State<DeviceAccessPanel> {
                           labelText: clientLabel(context, '2FA 验证码'),
                         ),
                       ),
-                    TextButton(
-                      onPressed: confirming
-                          ? null
-                          : () async {
-                              update(() {
-                                confirming = true;
-                                dialogError = null;
-                              });
-                              try {
-                                await widget.state.api.issueSecurityChallenge(
-                                  'SECURITY_SETTINGS',
-                                );
-                              } catch (_) {
-                                if (dialog.mounted) {
-                                  update(() => dialogError = '验证码发送失败，请重试');
-                                }
-                              } finally {
-                                if (dialog.mounted) {
-                                  update(() => confirming = false);
-                                }
-                              }
-                            },
-                      child: const LText('发送验证码'),
-                    ),
+                    ],
                   ],
                   if (dialogError != null) LText(dialogError!),
                 ],
@@ -240,9 +253,20 @@ class _DeviceAccessPanelState extends State<DeviceAccessPanel> {
         const LText('暂无设备记录'),
       for (final row in devices)
         ListTile(
-          title: LText(asString(row['userAgent'], fallback: '未知设备')),
+          title: LText(
+            asString(
+              row['deviceName'] ?? row['userAgent'],
+              fallback: '未知设备',
+            ),
+          ),
           subtitle: LText(
-            '${row['ipAddress'] ?? '—'} · ${row['lastSeen'] ?? '—'}${row['current'] == true ? ' · 当前设备' : ''}',
+            [
+              asString(row['lastIp'] ?? row['ipAddress'], fallback: '—'),
+              if (asString(row['ipLocation'] ?? row['location']).isNotEmpty)
+                asString(row['ipLocation'] ?? row['location']),
+              asString(row['lastSeenAt'] ?? row['lastSeen'], fallback: '—'),
+              if (row['current'] == true) '当前设备',
+            ].join(' · '),
           ),
           trailing: row['current'] == true
               ? null

@@ -842,6 +842,8 @@ class _Api extends ApiClient {
     int? stopLossPriceTicks,
     String? tpSlPriceSource,
     String? stpMode,
+    String? pegPriceType,
+    int? expireTimeEpochMs,
   }) async {
     calls++;
     client = clientOrderId;

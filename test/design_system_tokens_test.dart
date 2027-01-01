@@ -11,7 +11,7 @@ void main() {
     final theme = buildClientTheme(ClientTheme.dark);
     final tokens = theme.extension<SurprisingTokens>();
     expect(tokens, isNotNull);
-    expect(tokens!.bgVoid, const Color(0xFF05060F));
+    expect(tokens!.bgVoid, SurprisingTokens.darkSpace.bgVoid);
     expect(tokens.auroraCyan, const Color(0xFF00E5FF));
     expect(ClientColors.background, tokens.bgVoid);
     expect(ClientColors.primary, tokens.auroraCyan);

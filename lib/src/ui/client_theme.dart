@@ -15,13 +15,13 @@ ColorScheme clientColorScheme(ClientTheme theme) {
     primary,
   ) = switch (theme) {
     ClientTheme.dark => (
-      0xFF05060F,
-      0xFF0A0D1A,
-      0xFF101426,
-      0xFF171C33,
-      0xFFF4F6FF,
-      0xFFB3BBE0,
-      0xFF283154,
+      0xFF000000,
+      0xFF070708,
+      0xFF111113,
+      0xFF19191C,
+      0xFFFFFFFF,
+      0xFFB4B4BC,
+      0xFF30333A,
       0xFF00E5FF,
     ),
     ClientTheme.light => (
@@ -142,9 +142,31 @@ ThemeData buildClientTheme(ClientTheme theme) {
       contentTextStyle: TextStyle(color: colors.onInverseSurface, fontSize: 13),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colors.surface,
+      backgroundColor: colors.surfaceContainer,
+      modalBackgroundColor: colors.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       dragHandleColor: colors.outline,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(SurprisingTokens.radiusMd),
+        ),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: colors.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
+        side: BorderSide(color: colors.outline),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: colors.surfaceContainer,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
+        side: BorderSide(color: colors.outline),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: colors.surface,

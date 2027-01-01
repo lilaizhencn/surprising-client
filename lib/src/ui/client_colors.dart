@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class ClientColors {
-  static const foreground = Color(0xFFF4F6FF);
-  static const muted = Color(0xFFB3BBE0);
-  static const background = Color(0xFF05060F);
-  static const surface = Color(0xFF0A0D1A);
-  static const surfaceRaised = Color(0xFF101426);
-  static const border = Color(0xFF283154);
+  static const foreground = Color(0xFFFFFFFF);
+  static const muted = Color(0xFFB4B4BC);
+  static const background = Color(0xFF000000);
+  static const surface = Color(0xFF070708);
+  static const surfaceRaised = Color(0xFF111113);
+  static const border = Color(0xFF30333A);
   static const primary = Color(0xFF00E5FF);
   static const secondary = Color(0xFF7C4DFF);
   static const positive = Color(0xFF00E699);

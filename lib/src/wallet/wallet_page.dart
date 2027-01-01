@@ -1,6 +1,7 @@
 import '../i18n/client_messages.dart';
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import '../account/kyc_status.dart';
 import '../account/security_sheet.dart';
 import '../app_scope.dart';
 import '../app_state.dart';
@@ -9,6 +10,7 @@ import '../auth/auth_sheet.dart';
 import '../deposit_page.dart';
 import '../exchange_widgets.dart';
 import '../funding_records_page.dart';
+import '../kyc_application_page.dart';
 import '../sensitive_screen.dart';
 import '../transfer_page.dart';
 import '../ui/client_navigation.dart';
@@ -99,6 +101,14 @@ class WalletPage extends StatelessWidget {
           ),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
+            KycExpirationBanner(
+              profile: state.kycProfile,
+              onResubmit: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => KycApplicationPage(state: state),
+                ),
+              ),
+            ),
             AssetOverview(
               state: state,
               onSecurity: () => showSecuritySheet(context),

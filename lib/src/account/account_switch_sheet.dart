@@ -92,18 +92,22 @@ class _AccountSwitchSheetState extends State<AccountSwitchSheet> {
               enabled: !busy && session != null,
               onTap: () => _select(loginUserId!),
             ),
-            for (final account in accounts ?? <SubAccountModel>[])
+            for (final account in (accounts ?? <SubAccountModel>[])
+                .where((a) => a.status.toUpperCase() != 'FROZEN'))
               ListTile(
+                leading: Icon(
+                  Icons.person_outline_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 title: Text(account.subAccountName),
                 subtitle: LText(
-                  'UID ${account.subUserId} · ${account.status == 'FROZEN'
-                      ? '已冻结（仅查看）'
-                      : account.permissions == 'READONLY'
-                      ? '只读'
-                      : '子账号'}',
+                  account.permissions == 'READONLY' ? '子账号 · 只读' : '子账号',
                 ),
                 trailing: widget.state.userId == account.subUserId
-                    ? const Icon(Icons.check)
+                    ? Icon(
+                        Icons.check_rounded,
+                        color: Theme.of(context).colorScheme.primary,
+                      )
                     : null,
                 enabled: !busy && session != null,
                 onTap: () => _select(account.subUserId),

@@ -267,6 +267,8 @@ class CaptureOrderApi extends ApiClient {
     int? stopLossPriceTicks,
     String? tpSlPriceSource,
     String? stpMode,
+    String? pegPriceType,
+    int? expireTimeEpochMs,
   }) async {
     this.priceTicks = priceTicks;
     this.productLine = productLine;

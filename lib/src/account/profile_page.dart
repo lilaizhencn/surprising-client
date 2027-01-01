@@ -11,9 +11,11 @@ import '../ui/theme_picker.dart';
 import '../ui/language_picker.dart';
 import 'security_sheet.dart';
 import 'account_switch_sheet.dart';
+import 'kyc_status.dart';
 import 'vip_center_page.dart';
 import 'sub_account_page.dart';
 import 'proof_of_reserves_page.dart';
+import '../kyc_application_page.dart';
 import '../legal/legal_pages.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -31,6 +33,15 @@ class ProfilePage extends StatelessWidget {
               ? state.session!.user.name
               : clientLabel(context, '未登录'),
         ),
+        if (state.isLoggedIn)
+          KycExpirationBanner(
+            profile: state.kycProfile,
+            onResubmit: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => KycApplicationPage(state: state),
+              ),
+            ),
+          ),
         Panel(
           child: Row(
             children: [

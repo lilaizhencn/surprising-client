@@ -136,15 +136,24 @@ class ApiClient {
       Future<String?>.sync(() => deviceNameLoader?.call())
           .catchError((Object _) => null)
           .then((value) {
-            final cleaned = value?.trim() ?? '';
-            if (cleaned.isNotEmpty) return cleaned;
+            final sanitized = _sanitizeHeaderAscii(value ?? '');
+            if (sanitized.isNotEmpty) return sanitized;
             return _fallbackDeviceName();
           });
 
+  static String _sanitizeHeaderAscii(String value) {
+    final ascii = value
+        .replaceAll('·', '-')
+        .replaceAll(RegExp(r'[^\x20-\x7E]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return ascii.length > 120 ? ascii.substring(0, 120).trim() : ascii;
+  }
+
   static String _fallbackDeviceName() {
-    if (Platform.isIOS) return 'iPhone · iOS';
+    if (Platform.isIOS) return 'iPhone (iOS)';
     if (Platform.isAndroid) return 'Android';
-    if (Platform.isMacOS) return 'Mac · macOS';
+    if (Platform.isMacOS) return 'Mac (macOS)';
     if (Platform.isWindows) return 'Windows PC';
     if (Platform.isLinux) return 'Linux PC';
     return 'Surprising App';
@@ -211,6 +220,23 @@ class ApiClient {
 
   /// 向网关确认当前令牌对应的会话是否还有效，并取回最新的用户资料。
   /// 响应不带令牌；会话令牌沿用本地保存的那一个。401/403 表示会话已失效。
+  Future<Map<String, dynamic>> userPreferences() async =>
+      asMap(await _send('GET', '/api/v1/auth/preferences'));
+
+  Future<Map<String, dynamic>> saveUserPreferences({
+    String? language,
+    String? currency,
+  }) async {
+    final body = <String, dynamic>{};
+    if (language != null && language.trim().isNotEmpty) {
+      body['language'] = language.trim();
+    }
+    if (currency != null && currency.trim().isNotEmpty) {
+      body['currency'] = currency.trim();
+    }
+    return put('/api/v1/auth/preferences', body);
+  }
+
   Future<AuthSession> currentSession() async {
     final response = await _withRequest(
       (scope) => _sendOnce('GET', '/api/v1/auth/session', scope: scope),
@@ -1885,6 +1911,72 @@ class ApiClient {
     return OrderModel.fromJson(json);
   }
 
+  Future<Map<String, dynamic>> adjustPositionMargin({
+    required int userId,
+    required String instrumentId,
+    required String productLine,
+    required String marginMode,
+    required String positionSide,
+    required String amountUnits,
+    required String referenceId,
+    String reason = 'app position margin adjustment',
+  }) {
+    return post(
+      '/api/v1/accounts/position-margin-adjustments',
+      {
+        'userId': userId,
+        'instrumentId': instrumentId,
+        'marginMode': marginMode,
+        'positionSide': positionSide,
+        'amountUnits': amountUnits,
+        'referenceId': referenceId,
+        'reason': reason,
+      },
+      productLine: productLine,
+      headers: {'Idempotency-Key': referenceId},
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> orderBrackets({
+    required String productLine,
+  }) async {
+    final result = await _send(
+      'GET',
+      '/api/v1/trading/orders/brackets',
+      productLine: productLine,
+    );
+    return asList(result).map(asMap).toList();
+  }
+
+  Future<Map<String, dynamic>> updateOrderBracket({
+    required int orderId,
+    required int takeProfitPriceTicks,
+    required int stopLossPriceTicks,
+    required String tpSlPriceSource,
+    required String productLine,
+  }) async {
+    return put(
+      '/api/v1/trading/orders/$orderId/bracket',
+      {
+        'takeProfitPriceTicks': takeProfitPriceTicks,
+        'stopLossPriceTicks': stopLossPriceTicks,
+        'tpSlPriceSource': tpSlPriceSource,
+      },
+      productLine: productLine,
+    );
+  }
+
+  Future<void> deleteOrderBracket({
+    required int orderId,
+    required String productLine,
+  }) async {
+    await _send(
+      'DELETE',
+      '/api/v1/trading/orders/$orderId/bracket',
+      productLine: productLine,
+    );
+  }
+
   Future<List<TriggerOrderModel>> openTriggerOrders(
     int userId, {
     String? symbol,
@@ -2923,6 +3015,7 @@ class ApiClient {
         !const {
           '/api/v1/auth/me',
           '/api/v1/auth/session',
+          '/api/v1/auth/preferences',
           '/api/v1/auth/verify-email',
           '/api/v1/auth/resend-email-verification',
         }.contains(path);
@@ -3247,9 +3340,20 @@ class ApiException implements Exception {
     const messages = {
       'INVALID_COMMAND': '操作未完成，请刷新状态后重试',
       'INSUFFICIENT_BALANCE': '可用余额不足',
+      'INSUFFICIENT_MARGIN': '可用保证金不足',
       'INVALID_VERIFICATION_CODE': '验证码不正确或已过期',
       'INVALID_CREDENTIALS': '账号或密码不正确',
       'SECURITY_HOLD': '账户处于安全保护期，请稍后重试',
+      'WITHDRAWAL_COOLDOWN': '安全设置变更后处于提币保护期内，到期将自动恢复',
+      'WITHDRAWAL_RESTRICTED': '安全设置变更后处于提币保护期内，到期将自动恢复',
+      'KYC_EXPIRED': '身份认证已过期，请先重新提交认证',
+      'KYC_REQUIRED': '请先完成身份认证后再操作',
+      'OPEN_ORDER_LIMIT_EXCEEDED': '当前产品线未成交委托已达上限，请先撤销部分订单',
+      'SUB_ACCOUNT_LIMIT_EXCEEDED': '子账号数量已达上限（最多 10 个）',
+      'CROSS_MARGIN_ADJUSTMENT_UNSUPPORTED': '仅逐仓模式支持手动调整保证金',
+      'ISOLATED_MARGIN_REQUIRED': '仅逐仓模式支持手动调整保证金',
+      'ORDER_NOT_FOUND': '该订单已成交或已撤销，请刷新查看最新状态',
+      'TOO_MANY_REQUESTS': '操作过于频繁，请稍后重试',
       'LOGIN_RECENT_AUTHENTICATION_REQUIRED': '请重新登录后继续安全设置',
       'LOGIN_CONTACT_MISSING': '请先绑定邮箱或手机号，再绑定身份验证器',
       'LOGIN_PASSWORD_INVALID': '登录密码不正确',
@@ -3259,9 +3363,13 @@ class ApiException implements Exception {
     };
     if (messages.containsKey(code)) return messages[code]!;
     if (messages.containsKey(detail)) return messages[detail]!;
+    if (statusCode == 404 &&
+        detail.toLowerCase().contains('product is not enabled')) {
+      return '该产品线暂未开放';
+    }
     if (detail.isNotEmpty &&
         !RegExp(
-          r'Aeron|Exception|Kafka|SQL|stack|<html',
+          r'Aeron|Valkey|Redis|Lua|Exception|Kafka|SQL|stack|<html',
           caseSensitive: false,
         ).hasMatch(detail) &&
         detail.length <= 240) {

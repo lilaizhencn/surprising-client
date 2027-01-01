@@ -1,10 +1,14 @@
 import '../i18n/client_messages.dart';
 import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models.dart';
 import '../ui/client_colors.dart';
 import '../ui/client_components.dart';
 import '../ui/crypto_avatar.dart';
+import '../ui/floating_toast.dart';
+import '../ui/theme/tokens.dart';
 
 class RechargeHeader extends StatelessWidget {
   const RechargeHeader({required this.title, this.trailing, super.key});
@@ -841,9 +845,55 @@ class WalletOrderRecordRow extends StatelessWidget {
             SelectableText(record.toAddress),
           ],
           if (record.txHash.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            const LText('交易哈希'),
-            SelectableText(record.txHash),
+            const SizedBox(height: SurprisingTokens.space2),
+            Row(
+              children: [
+                const LText(
+                  '交易哈希',
+                  style: TextStyle(
+                    fontSize: SurprisingTokens.textXs,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const Spacer(),
+                TextButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: record.txHash));
+                    if (!context.mounted) return;
+                    showClientToast(
+                      context,
+                      '已复制交易哈希',
+                      tone: ClientToastTone.success,
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 14),
+                  label: const LText('复制'),
+                ),
+                if (blockExplorerTxUrl(record.chain, record.txHash) != null)
+                  TextButton.icon(
+                    onPressed: () async {
+                      final url = blockExplorerTxUrl(record.chain, record.txHash);
+                      if (url == null) return;
+                      final uri = Uri.tryParse(url);
+                      if (uri != null) {
+                        await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.open_in_new_rounded, size: 14),
+                    label: const LText('浏览器'),
+                  ),
+              ],
+            ),
+            SelectableText(
+              record.txHash,
+              style: const TextStyle(
+                fontSize: SurprisingTokens.textXs,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
           ],
           if (record.errorMessage.isNotEmpty)
             LText(
@@ -886,6 +936,55 @@ String networkEta(String chain) {
   if (upper.contains('ETH')) return '约 7 分钟';
   if (upper.contains('ARB')) return '约 18 分钟';
   return '约 1 分钟';
+}
+
+String? blockExplorerTxUrl(String chain, String txHash) {
+  final hash = txHash.trim();
+  if (hash.isEmpty) return null;
+  final c = chain.trim().toUpperCase();
+  if (c.contains('BTC') || c.contains('BITCOIN')) {
+    return 'https://mempool.space/tx/$hash';
+  }
+  if (c.contains('TRON') || c.contains('TRX') || c.contains('TRC20')) {
+    return 'https://tronscan.org/#/transaction/$hash';
+  }
+  if (c.contains('BSC') || c.contains('BEP20') || c.contains('BNB')) {
+    return 'https://bscscan.com/tx/$hash';
+  }
+  if (c.contains('ARB')) {
+    return 'https://arbiscan.io/tx/$hash';
+  }
+  if (c == 'OP' || c.contains('OPTIMISM')) {
+    return 'https://optimistic.etherscan.io/tx/$hash';
+  }
+  if (c.contains('BASE')) {
+    return 'https://basescan.org/tx/$hash';
+  }
+  if (c.contains('POLYGON') || c.contains('MATIC')) {
+    return 'https://polygonscan.com/tx/$hash';
+  }
+  if (c.contains('AVAX') || c.contains('AVALANCHE')) {
+    return 'https://snowtrace.io/tx/$hash';
+  }
+  if (c.contains('SOL')) {
+    return 'https://solscan.io/tx/$hash';
+  }
+  if (c.contains('APT')) {
+    return 'https://explorer.aptoslabs.com/txn/$hash';
+  }
+  if (c.contains('SUI')) {
+    return 'https://suiscan.xyz/mainnet/tx/$hash';
+  }
+  if (c.contains('XRP')) {
+    return 'https://xrpscan.com/tx/$hash';
+  }
+  if (c.contains('TON')) {
+    return 'https://tonviewer.com/transaction/$hash';
+  }
+  if (c.contains('ETH') || c.contains('ERC20')) {
+    return 'https://etherscan.io/tx/$hash';
+  }
+  return null;
 }
 
 class WalletAction extends StatelessWidget {

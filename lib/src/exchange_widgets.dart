@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'models.dart';
+import 'ui/client_components.dart';
 
 const exchangeNumberFeatures = [FontFeature.tabularFigures()];
 
@@ -249,23 +250,13 @@ class ExchangeValueRow extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 8),
-      DropdownButtonHideUnderline(
-        child: DropdownButton<ValuationCurrency>(
-          value: state.valuationCurrency,
-          borderRadius: BorderRadius.circular(16),
-          icon: const Icon(Icons.keyboard_arrow_down, size: 18),
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
-          items: [
-            for (final currency in ValuationCurrency.values)
-              DropdownMenuItem(value: currency, child: Text(currency.code)),
-          ],
-          onChanged: (value) {
-            if (value != null) state.selectValuationCurrency(value);
-          },
+      SizedBox(
+        width: 88,
+        child: SmallDropdown(
+          value: state.valuationCurrency.code,
+          values: [for (final c in ValuationCurrency.values) c.code],
+          onChanged: (code) =>
+              state.selectValuationCurrency(ValuationCurrency.fromCode(code)),
         ),
       ),
     ],

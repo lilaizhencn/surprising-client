@@ -62,7 +62,7 @@ class PageHeader extends StatelessWidget {
 class Panel extends StatelessWidget {
   const Panel({
     required this.child,
-    this.padding = const EdgeInsets.all(10),
+    this.padding = const EdgeInsets.all(SurprisingTokens.space3),
     super.key,
   });
 
@@ -73,11 +73,11 @@ class Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: SurprisingTokens.space2),
       padding: padding,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
         border: Border.all(color: theme.dividerColor.withValues(alpha: .82)),
       ),
       child: child,
@@ -96,9 +96,9 @@ class GradientPanel extends StatelessWidget {
     final surface = theme.colorScheme.surface;
     final surfaceVariant = theme.colorScheme.surfaceContainerHighest;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(SurprisingTokens.space4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
         gradient: LinearGradient(
           colors: [
             surface,
@@ -155,43 +155,148 @@ class SmallDropdown extends StatelessWidget {
   final String Function(String value)? labelBuilder;
   final bool enabled;
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+  String _label(String item) =>
+      labelBuilder == null ? item : labelBuilder!(item);
+
+  Future<void> _openPicker(BuildContext context) async {
+    final colors = Theme.of(context).colorScheme;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: colors.surfaceContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(SurprisingTokens.radiusMd),
+        ),
       ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          isExpanded: true,
-          dropdownColor: Theme.of(context).colorScheme.surface,
-          iconEnabledColor: Theme.of(context).colorScheme.onSurfaceVariant,
-          style: TextStyle(
-            fontSize: 10.5,
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w500,
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            SurprisingTokens.space4,
+            SurprisingTokens.space3,
+            SurprisingTokens.space4,
+            SurprisingTokens.space4,
           ),
-          items: values
-              .map(
-                (item) => DropdownMenuItem(
-                  value: item,
-                  child: LText(
-                    labelBuilder == null ? item : labelBuilder!(item),
-                    overflow: TextOverflow.ellipsis,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: SurprisingTokens.space3),
+                decoration: BoxDecoration(
+                  color: colors.outline,
+                  borderRadius: BorderRadius.circular(
+                    SurprisingTokens.radiusPill,
                   ),
                 ),
-              )
-              .toList(),
-          onChanged: enabled
-              ? (next) {
-                  if (next != null) onChanged(next);
-                }
-              : null,
+              ),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: values.length,
+                  separatorBuilder: (_, _) => Divider(
+                    height: 1,
+                    color: colors.outlineVariant.withValues(alpha: 0.45),
+                  ),
+                  itemBuilder: (_, index) {
+                    final item = values[index];
+                    final selected = item == value;
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(
+                        SurprisingTokens.radiusXs,
+                      ),
+                      onTap: () => Navigator.of(sheetCtx).pop(item),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: SurprisingTokens.touchMinIos,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SurprisingTokens.space3,
+                            vertical: SurprisingTokens.space2,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: LText(
+                                  _label(item),
+                                  style: TextStyle(
+                                    fontSize: SurprisingTokens.textMd,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: selected
+                                        ? colors.primary
+                                        : colors.onSurface,
+                                  ),
+                                ),
+                              ),
+                              if (selected)
+                                Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: colors.primary,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null && picked != value) {
+      onChanged(picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusXs),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      child: InkWell(
+        onTap: enabled ? () => _openPicker(context) : null,
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusXs),
+        child: SizedBox(
+          height: SurprisingTokens.controlMd,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: SurprisingTokens.space2,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: LText(
+                    _label(value),
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: SurprisingTokens.textXs,
+                      color: enabled
+                          ? colors.onSurface
+                          : colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: SurprisingTokens.space1),
+                Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 18,
+                  color: colors.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

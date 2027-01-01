@@ -502,6 +502,8 @@ class CloseApi extends ApiClient {
     int? stopLossPriceTicks,
     String? tpSlPriceSource,
     String? stpMode,
+    String? pegPriceType,
+    int? expireTimeEpochMs,
   }) async {
     this.symbol = symbol;
     product = productLine;

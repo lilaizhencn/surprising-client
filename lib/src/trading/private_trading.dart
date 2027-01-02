@@ -50,6 +50,7 @@ class PrivateTradingPanel extends StatefulWidget {
 
 class _PrivateTradingPanelState extends State<PrivateTradingPanel> {
   int tab = 0;
+  bool _userSelectedTab = false;
   (ProductMode, int?)? _selectionScope;
   AppState get state => widget.state;
   @override
@@ -58,7 +59,15 @@ class _PrivateTradingPanelState extends State<PrivateTradingPanel> {
     final scope = (state.mode, state.userId);
     if (_selectionScope != scope) {
       _selectionScope = scope;
-      tab = state.mode.isSpot ? 1 : 0;
+      _userSelectedTab = false;
+      tab = state.mode.isSpot
+          ? 1
+          : (state.positions.isNotEmpty ? 0 : 1);
+    } else if (!_userSelectedTab &&
+        !state.mode.isSpot &&
+        state.positions.isNotEmpty &&
+        tab == 1) {
+      tab = 0;
     }
     final algoOrders = state.visibleAlgoOrders;
     final risk = state.accountRisk;

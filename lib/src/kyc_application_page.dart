@@ -387,7 +387,7 @@ class _KycApplicationPageState extends State<KycApplicationPage> {
                       ? null
                       : (v) => setState(() => country = v),
                 ),
-                if (verificationOptions.isNotEmpty) ...[
+                if (verificationOptions.isNotEmpty)
                   choice(
                     '申请主体',
                     applicant,
@@ -405,17 +405,6 @@ class _KycApplicationPageState extends State<KycApplicationPage> {
                       );
                     },
                   ),
-                  choice('认证等级', level, {
-                    for (final option in verificationOptions.where(
-                      (option) => option['applicantType'] == applicant,
-                    ))
-                      asString(option['kycLevel']): const {
-                        'BASIC': '基础',
-                        'STANDARD': '标准',
-                        'ENHANCED': '增强',
-                      }[option['kycLevel']]!,
-                  }, (v) => level = v),
-                ],
                 choice('证件类型', type, {
                   'ID_CARD': '身份证',
                   'PASSPORT': '护照',

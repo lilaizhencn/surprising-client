@@ -1,8 +1,8 @@
 import 'i18n/client_messages.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'api.dart';
@@ -511,22 +511,70 @@ class _C2cChatRoomState extends State<C2cChatRoom> with WidgetsBindingObserver {
   Future<void> _markPaidInChat() async {
     final orderId = widget.conversation.orderId;
     if (orderId == null || orderBusy) return;
+    final row = liveOrder;
+    final m = asMap(row?['market']);
+    final payment = asMap(row?['payment']);
+    final methodText = c2cPaymentMethodLabel(asString(payment['methodCode']));
+    final holder = asString(payment['holderName']);
+    final accountNo = asString(payment['accountNumber']);
+    final fiatAmount = asString(row?['fiatAmount']);
+    final fiatCode = asString(m['fiat']);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: const LText('确认已付款'),
-        content: const LText('请确认已按订单收款方式完成站外转账，上传付款截图可加速商户核验。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: const LText('返回'),
+      builder: (dialog) {
+        final colors = Theme.of(dialog).colorScheme;
+        return AlertDialog(
+          title: const LText('确认已付款'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: colors.error.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(SurprisingTokens.radiusXs),
+                  border: Border.all(color: colors.error.withValues(alpha: 0.35)),
+                ),
+                child: LText(
+                  '请务必确认您已完成实际转账后再点击确认，恶意标记付款可能导致账号受限。',
+                  style: TextStyle(fontSize: 12, color: colors.error),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (fiatAmount.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    '付款金额：$fiatAmount ${c2cFiatLabel(fiatCode)}',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              if (methodText.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('收款方式：$methodText'),
+                ),
+              if (holder.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('收款姓名：$holder'),
+                ),
+              if (accountNo.isNotEmpty) Text('收款账号：$accountNo'),
+            ],
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const LText('我已付款'),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const LText('返回'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const LText('确认已付款'),
+            ),
+          ],
+        );
+      },
     );
     if (ok != true || !current) return;
     setState(() {
@@ -538,6 +586,27 @@ class _C2cChatRoomState extends State<C2cChatRoom> with WidgetsBindingObserver {
         widget.owner,
         '/orders/$orderId/paid',
         {'proofId': attachment?.id},
+      );
+      await _refreshOrder();
+    } catch (failure) {
+      if (current) setState(() => error = clientErrorMessage(failure));
+    } finally {
+      if (current) setState(() => orderBusy = false);
+    }
+  }
+
+  Future<void> _confirmReceivedInChat() async {
+    final orderId = widget.conversation.orderId;
+    if (orderId == null || orderBusy) return;
+    setState(() {
+      orderBusy = true;
+      error = null;
+    });
+    try {
+      await widget.state.api.c2cBusinessPost(
+        widget.owner,
+        '/orders/$orderId/confirm-received',
+        const {},
       );
       await _refreshOrder();
     } catch (failure) {
@@ -986,11 +1055,20 @@ class _C2cChatRoomState extends State<C2cChatRoom> with WidgetsBindingObserver {
     final m = asMap(row['market']);
     final payment = asMap(row['payment']);
     final isBuyer = '${row['buyerUserId']}' == '${widget.owner}';
+    final buyerConfirmed = row['buyerConfirmedReceipt'] == true;
     final colors = Theme.of(context).colorScheme;
+    final methodLabel = c2cPaymentMethodLabel(asString(payment['methodCode']));
+    final accountNo = asString(payment['accountNumber']);
+    final orderIdText = widget.conversation.orderId ?? '';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      color: colors.surfaceContainerHighest,
+      decoration: BoxDecoration(
+        color: Colors.transparent,
+        border: Border(
+          bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.7)),
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -998,13 +1076,29 @@ class _C2cChatRoomState extends State<C2cChatRoom> with WidgetsBindingObserver {
             children: [
               Expanded(
                 child: LText(
-                  '${c2cOrderStatus(status)} · ${row['fiatAmount']} ${m['fiat']} (${row['quantity']} ${m['asset']})',
+                  '${c2cOrderStatus(status)} · ${c2cDecimal(asString(row['fiatAmount']))} ${c2cFiatLabel(asString(m['fiat']))} (${c2cDecimal(asString(row['quantity']))} ${m['asset']})',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
                 ),
               ),
+              if (orderIdText.isNotEmpty)
+                IconButton(
+                  tooltip: '复制订单号',
+                  icon: const Icon(Icons.copy_rounded, size: 16),
+                  onPressed: () {
+                    unawaited(Clipboard.setData(ClipboardData(text: orderIdText)));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: LText('订单号已复制'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                  constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+                  padding: EdgeInsets.zero,
+                ),
               IconButton(
                 icon: const Icon(Icons.refresh, size: 18),
                 onPressed: orderBusy ? null : _refreshOrder,
@@ -1014,9 +1108,31 @@ class _C2cChatRoomState extends State<C2cChatRoom> with WidgetsBindingObserver {
             ],
           ),
           if (payment.isNotEmpty)
-            Text(
-              '收款方式：${payment['methodCode'] ?? ''} ${payment['holderName'] ?? ''} ${payment['accountNumber'] ?? ''}',
-              style: TextStyle(fontSize: 11.5, color: colors.onSurfaceVariant),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '收款方式：$methodLabel ${payment['holderName'] ?? ''} $accountNo',
+                    style: TextStyle(fontSize: 11.5, color: colors.onSurfaceVariant),
+                  ),
+                ),
+                if (accountNo.isNotEmpty)
+                  IconButton(
+                    tooltip: '复制收款账号',
+                    icon: const Icon(Icons.copy_rounded, size: 15),
+                    onPressed: () {
+                      unawaited(Clipboard.setData(ClipboardData(text: accountNo)));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: LText('收款账号已复制'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    constraints: const BoxConstraints.tightFor(width: 26, height: 26),
+                    padding: EdgeInsets.zero,
+                  ),
+              ],
             ),
           if (status == 'PAYMENT_PENDING' && isBuyer)
             Padding(
@@ -1032,6 +1148,14 @@ class _C2cChatRoomState extends State<C2cChatRoom> with WidgetsBindingObserver {
               child: FilledButton(
                 onPressed: orderBusy ? null : _confirmReleaseInChat,
                 child: const LText('确认收款并放币'),
+              ),
+            ),
+          if (status == 'COMPLETED' && isBuyer && !buyerConfirmed)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: FilledButton.tonal(
+                onPressed: orderBusy ? null : _confirmReceivedInChat,
+                child: const LText('我已收到资产'),
               ),
             ),
         ],

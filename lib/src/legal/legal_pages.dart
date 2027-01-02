@@ -220,39 +220,6 @@ class _LegalReviewState extends State<LegalReview> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (loading) const LinearProgressIndicator(),
-        if (documents.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 4,
-              children: [
-                for (final document in documents)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(4),
-                    onTap: widget.disabled
-                        ? null
-                        : () => openLegalDocument(context, document),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 2,
-                        horizontal: 2,
-                      ),
-                      child: Text(
-                        document.title,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: widget.disabled
-                              ? colors.onSurfaceVariant
-                              : colors.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
         if (error != null) ...[
           LText(error!),
           TextButton(
@@ -260,65 +227,66 @@ class _LegalReviewState extends State<LegalReview> {
             child: LText(clientText(language, '重试', 'Retry')),
           ),
         ],
-        if (!loading && error == null)
-          InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: widget.disabled ? null : () => toggleChecked(!checked),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: Checkbox(
-                      value: checked,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                      onChanged: widget.disabled
-                          ? null
-                          : (value) => toggleChecked(value == true),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: LText(
-                      clientText(
-                        language,
-                        '我已阅读并同意用户协议，且已了解隐私政策。',
-                        'I have read and agree to the User Agreement and acknowledge the Privacy Policy.',
-                      ),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.35,
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
+        if (!loading && error == null && documents.isNotEmpty)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: Checkbox(
+                  value: checked,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                  onChanged: widget.disabled
+                      ? null
+                      : (value) => toggleChecked(value == true),
+                ),
               ),
-            ),
-          ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            onPressed: widget.disabled
-                ? null
-                : () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const LegalCenterPage(),
-                    ),
-                  ),
-            child: LText(
-              clientText(
-                language,
-                '全部协议与风险披露',
-                'All agreements and risk disclosures',
+              const SizedBox(width: 8),
+              Expanded(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  runSpacing: 2,
+                  children: [
+                    for (var i = 0; i < documents.length; i++) ...[
+                      if (i > 0)
+                        Text(
+                          '·',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(4),
+                        onTap: widget.disabled
+                            ? null
+                            : () => openLegalDocument(context, documents[i]),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 2,
+                          ),
+                          child: Text(
+                            documents[i].title,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: widget.disabled
+                                  ? colors.onSurfaceVariant
+                                  : colors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        ),
       ],
     );
   }

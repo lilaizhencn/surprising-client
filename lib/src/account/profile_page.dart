@@ -17,6 +17,8 @@ import 'sub_account_page.dart';
 import 'proof_of_reserves_page.dart';
 import '../kyc_application_page.dart';
 import '../legal/legal_pages.dart';
+import '../notification_settings_page.dart';
+import '../ui/theme/tokens.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -51,14 +53,27 @@ class ProfilePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      state.isLoggedIn
-                          ? state.session!.user.name
-                          : clientLabel(context, '游客'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 18,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            state.isLoggedIn
+                                ? state.session!.user.name
+                                : clientLabel(context, '游客'),
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 18,
+                            ),
+                          ),
+                        ),
+                        if (state.isLoggedIn) ...[
+                          const SizedBox(width: 8),
+                          _KycStatusPill(
+  status: state.kycProfile['status']?.toString(),
+),
+                        ],
+                      ],
                     ),
                     LText(
                       state.isLoggedIn
@@ -93,6 +108,87 @@ class ProfilePage extends StatelessWidget {
             ],
           ),
         ),
+        if (state.isLoggedIn) ...[
+          const SizedBox(height: 8),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: LText(
+                        '第三方账号与推送',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => NotificationSettingsPage(state: state),
+                        ),
+                      ),
+                      child: const LText('通知设置'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _ProfileSocialBadge(
+                      label: 'Google',
+                      onTap: () => showSecuritySheet(context),
+                      child: Image.asset(
+                        'assets/branding/google-g.png',
+                        width: 20,
+                        height: 20,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                    _ProfileSocialBadge(
+                      label: 'Telegram',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => NotificationSettingsPage(state: state),
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.send_rounded,
+                        size: 20,
+                        color: Color(0xFF26A5E4),
+                      ),
+                    ),
+                    _ProfileSocialBadge(
+                      label: 'X',
+                      onTap: () => showSecuritySheet(context),
+                      child: Text(
+                        '𝕏',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    _ProfileSocialBadge(
+                      label: 'Instagram',
+                      onTap: () => showSecuritySheet(context),
+                      child: const Icon(
+                        Icons.camera_alt_outlined,
+                        size: 20,
+                        color: Color(0xFFE1306C),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
         if (state.isLoggedIn)
           ListTile(
             leading: const Icon(Icons.switch_account_outlined),
@@ -225,7 +321,16 @@ class ProfilePage extends StatelessWidget {
                     'Submit documents and review verification status',
                   ),
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _KycStatusPill(
+  status: state.kycProfile['status']?.toString(),
+),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
                 onTap: () => showSecuritySheet(context, kycOnly: true),
               ),
             ),
@@ -353,5 +458,88 @@ class ProfilePage extends StatelessWidget {
       ),
     );
     if (confirmed == true) await state.disableBiometricLogin();
+  }
+}
+
+class _KycStatusPill extends StatelessWidget {
+  const _KycStatusPill({required this.status});
+  final String? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final normalized = (status ?? '').toUpperCase();
+    final (label, color) = switch (normalized) {
+      'APPROVED' || 'VERIFIED' => ('已认证', colors.tertiary),
+      'PENDING' || 'IN_REVIEW' || 'SUBMITTED' => ('审核中', ClientColors.warningFor(context)),
+      'REJECTED' || 'EXPIRED' => ('未通过', colors.error),
+      _ => ('未认证', colors.onSurfaceVariant),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: SurprisingTokens.space2,
+        vertical: SurprisingTokens.spaceHalf,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusPill),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: LText(
+        label,
+        style: TextStyle(
+          fontSize: SurprisingTokens.text2xs,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileSocialBadge extends StatelessWidget {
+  const _ProfileSocialBadge({
+    required this.label,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.outlineVariant),
+              ),
+              child: Center(child: child),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: SurprisingTokens.text2xs,
+                color: colors.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

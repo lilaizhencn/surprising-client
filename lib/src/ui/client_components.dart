@@ -76,9 +76,9 @@ class Panel extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: SurprisingTokens.space2),
       padding: padding,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
-        border: Border.all(color: theme.dividerColor.withValues(alpha: .82)),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: .72)),
       ),
       child: child,
     );
@@ -259,7 +259,7 @@ class SmallDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: colors.surfaceContainerHighest,
+      color: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(SurprisingTokens.radiusXs),
         side: BorderSide(color: colors.outlineVariant),
@@ -345,8 +345,7 @@ class AppTextField extends StatelessWidget {
         ),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-        filled: true,
-        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        filled: false,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),

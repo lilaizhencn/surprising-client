@@ -187,3 +187,25 @@ List<C2cTimelineItem> c2cTimeline(
 String c2cDecimal(String value) => value.contains('.')
     ? value.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')
     : value;
+
+String c2cPaymentMethodLabel(String code) => switch (code.toUpperCase()) {
+  'BANK_TRANSFER' => '银行转账',
+  'ALIPAY' => '支付宝',
+  'WECHAT' || 'WECHAT_PAY' => '微信支付',
+  'PAYPAL' => 'PayPal',
+  'WISE' => 'Wise',
+  'FPS' => '转数快 (FPS)',
+  'SEPA' => 'SEPA 转账',
+  _ => code,
+};
+
+String c2cFiatLabel(String code) => switch (code.toUpperCase()) {
+  'CNY' => '人民币 (CNY)',
+  'USD' => '美元 (USD)',
+  'HKD' => '港币 (HKD)',
+  'EUR' => '欧元 (EUR)',
+  'GBP' => '英镑 (GBP)',
+  'JPY' => '日元 (JPY)',
+  'SGD' => '新元 (SGD)',
+  _ => code,
+};

@@ -451,64 +451,121 @@ class _AuthSheetState extends State<AuthSheet> {
               ),
             ),
             if (challenge == null && ['login', 'register'].contains(mode)) ...[
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                key: const ValueKey('google-login'),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF1F1F1F),
-                  disabledBackgroundColor: Colors.white,
-                  disabledForegroundColor: const Color(0xFF747775),
-                  side: const BorderSide(color: Color(0xFF747775)),
-                  shape: const StadiumBorder(),
-                  minimumSize: const Size.fromHeight(48),
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Divider(
+                      color: Theme.of(context).dividerColor.withValues(alpha: 0.6),
+                    ),
                   ),
-                ),
-                onPressed: !busy && legalReady && googleConfig?.enabled == true
-                    ? () => googleLogin(state)
-                    : null,
-                icon: googleBusy
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Image.asset(
-                        'assets/branding/google-g.png',
-                        width: 18,
-                        height: 18,
-                        excludeFromSemantics: true,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: LText(
+                      '第三方登录',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                label: LText(googleBusy ? '正在通过 Google 登录…' : '通过 Google 继续'),
+                    ),
+                  ),
+                  Expanded(
+                    child: Divider(
+                      color: Theme.of(context).dividerColor.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _SocialCircleButton(
+                    key: const ValueKey('google-login'),
+                    tooltip: 'Google',
+                    enabled: !busy && legalReady && googleConfig?.enabled == true,
+                    loading: googleBusy,
+                    onTap: () => googleLogin(state),
+                    child: Image.asset(
+                      'assets/branding/google-g.png',
+                      width: 20,
+                      height: 20,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _SocialCircleButton(
+                    key: const ValueKey('telegram-login'),
+                    tooltip: 'Telegram',
+                    enabled:
+                        telegramBusy || (!busy && legalReady && telegramEnabled),
+                    loading: telegramBusy,
+                    onTap: telegramBusy
+                        ? () => setState(() {
+                            ++telegramAttempt;
+                            telegramBusy = false;
+                            busy = false;
+                          })
+                        : () => telegramLogin(state),
+                    child: const Icon(
+                      Icons.send_rounded,
+                      size: 20,
+                      color: Color(0xFF26A5E4),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _SocialCircleButton(
+                    key: const ValueKey('x-login'),
+                    tooltip: 'X',
+                    enabled: !busy && legalReady,
+                    loading: false,
+                    onTap: () => setState(() => message = 'X 登录暂未配置。'),
+                    child: Text(
+                      '𝕏',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _SocialCircleButton(
+                    key: const ValueKey('instagram-login'),
+                    tooltip: 'Instagram',
+                    enabled: !busy && legalReady,
+                    loading: false,
+                    onTap: () => setState(() => message = 'Instagram 登录暂未配置。'),
+                    child: const Icon(
+                      Icons.camera_alt_outlined,
+                      size: 20,
+                      color: Color(0xFFE1306C),
+                    ),
+                  ),
+                ],
               ),
               if (googleConfigFailed)
                 TextButton(
                   onPressed: busy ? null : loadGoogleConfig,
                   child: const LText('重试 Google 登录选项'),
                 ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  shape: const StadiumBorder(),
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                onPressed: telegramBusy
-                    ? () => setState(() {
-                        ++telegramAttempt;
-                        telegramBusy = false;
-                        busy = false;
-                      })
-                    : !busy && legalReady && telegramEnabled
-                    ? () => telegramLogin(state)
-                    : null,
-                icon: const Icon(Icons.send_outlined),
-                label: LText(
-                  telegramBusy ? '取消 Telegram 登录' : '通过 Telegram 继续',
-                ),
-              ),
             ],
+            if (mode == 'reset')
+              TextButton(
+                onPressed: busy
+                    ? null
+                    : () async {
+                        setState(() => busy = true);
+                        await state.requestPasswordReset(identifier.text.trim());
+                        if (mounted) {
+                          setState(() {
+                            busy = false;
+                            message = state.lastError ?? '验证码已重新发送，请查收邮箱。';
+                          });
+                        }
+                      },
+                child: const LText('重新发送验证码'),
+              ),
             if (mode == 'verify')
               TextButton(
                 onPressed: busy
@@ -592,4 +649,59 @@ void showAuthSheet(BuildContext context) {
     builder: (_) =>
         AppScope(notifier: AppScope.of(context), child: const AuthSheet()),
   );
+}
+
+class _SocialCircleButton extends StatelessWidget {
+  const _SocialCircleButton({
+    super.key,
+    required this.tooltip,
+    required this.enabled,
+    required this.loading,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String tooltip;
+  final bool enabled;
+  final bool loading;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.42,
+        child: Material(
+          color: Colors.transparent,
+          shape: CircleBorder(
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            customBorder: const CircleBorder(),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: loading
+                    ? SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.primary,
+                        ),
+                      )
+                    : child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

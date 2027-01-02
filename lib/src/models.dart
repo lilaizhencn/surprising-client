@@ -2421,9 +2421,18 @@ String money(double value, {int digits = 2}) {
 
 String compactInt(int value) {
   final absValue = value.abs();
+  if (absValue >= 1000000000) return '${(value / 1000000000).toStringAsFixed(2)}B';
   if (absValue >= 1000000) return '${(value / 1000000).toStringAsFixed(2)}M';
   if (absValue >= 1000) return '${(value / 1000).toStringAsFixed(2)}K';
   return '$value';
+}
+
+String compactMoney(double value, {int digits = 2}) {
+  if (!value.isFinite) return '--';
+  final absValue = value.abs();
+  if (absValue >= 1e9) return '${(value / 1e9).toStringAsFixed(2)}B';
+  if (absValue >= 1e6) return '${(value / 1e6).toStringAsFixed(2)}M';
+  return value.toStringAsFixed(digits);
 }
 
 String percentageFromPpm(int ppm) => '${(ppm / 10000.0).toStringAsFixed(2)}%';

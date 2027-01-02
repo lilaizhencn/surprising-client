@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models.dart';
 import 'theme/tokens.dart';
 
-/// Each palette has a distinct canvas and saturated accent; trading colors retain their meaning.
+/// Each palette has a distinct canvas, saturated accent, and geometry matching surprising-ex-web.
 ColorScheme clientColorScheme(ClientTheme theme) {
   final (
     canvas,
@@ -21,58 +21,58 @@ ColorScheme clientColorScheme(ClientTheme theme) {
       0xFF19191C,
       0xFFFFFFFF,
       0xFFB4B4BC,
-      0xFF30333A,
+      0xFF282A30,
       0xFF00E5FF,
     ),
     ClientTheme.light => (
-      0xFFCCD7EB,
-      0xFFE7EEFA,
-      0xFFD3DEF1,
-      0xFFB1C5EB,
-      0xFF101D36,
-      0xFF364764,
-      0xFF687D9F,
-      0xFF1649AE,
+      0xFFF5F7FB,
+      0xFFFFFFFF,
+      0xFFEEF2F8,
+      0xFFE3E9F2,
+      0xFF0F172A,
+      0xFF475569,
+      0xFFCBD5E1,
+      0xFF0369A1,
     ),
     ClientTheme.ocean => (
-      0xFF031823,
-      0xFF092A3B,
-      0xFF104358,
-      0xFF105B76,
-      0xFFE4F6FF,
-      0xFFAFD5E4,
-      0xFF42768A,
-      0xFF24C6F0,
+      0xFF030B17,
+      0xFF071426,
+      0xFF0C1E36,
+      0xFF122A48,
+      0xFFF0F9FF,
+      0xFF93C5FD,
+      0xFF1E3A5F,
+      0xFF22D3EE,
     ),
     ClientTheme.forest => (
-      0xFF061D14,
-      0xFF103725,
-      0xFF1C5036,
-      0xFF256340,
-      0xFFEDF9EE,
-      0xFFB5DCC0,
-      0xFF4D8660,
-      0xFF43D983,
+      0xFF030D09,
+      0xFF071710,
+      0xFF0C2218,
+      0xFF123022,
+      0xFFECFDF5,
+      0xFF86EFAC,
+      0xFF1B4332,
+      0xFF34D399,
     ),
     ClientTheme.dusk => (
-      0xFF180B29,
-      0xFF2B153F,
-      0xFF43225B,
-      0xFF5C2F7A,
-      0xFFFAEDFF,
-      0xFFD6B9EA,
-      0xFF88629F,
-      0xFFB660FF,
+      0xFF0B0514,
+      0xFF130A22,
+      0xFF1C1030,
+      0xFF271742,
+      0xFFFAF5FF,
+      0xFFD8B4FE,
+      0xFF3B2261,
+      0xFFA855F7,
     ),
     ClientTheme.sand => (
-      0xFFD8B181,
-      0xFFEBCDA6,
-      0xFFDAB58A,
-      0xFFC99660,
-      0xFF2D1B0C,
-      0xFF5B3C23,
-      0xFF9D7045,
-      0xFF743008,
+      0xFFF6F1E7,
+      0xFFFCF9F2,
+      0xFFEDE5D6,
+      0xFFE3D8C4,
+      0xFF231910,
+      0xFF574433,
+      0xFFD0C1A8,
+      0xFFB45309,
     ),
   };
   return ColorScheme.fromSeed(
@@ -85,16 +85,16 @@ ColorScheme clientColorScheme(ClientTheme theme) {
     onPrimaryContainer: Color(ink),
     secondary: switch (theme) {
       ClientTheme.dark => const Color(0xFF7C4DFF),
-      ClientTheme.light => const Color(0xFF7132A4),
-      ClientTheme.ocean => const Color(0xFF69AAFF),
-      ClientTheme.forest => const Color(0xFFE5CA61),
-      ClientTheme.dusk => const Color(0xFFFFB76B),
-      ClientTheme.sand => const Color(0xFF465F2B),
+      ClientTheme.light => const Color(0xFF2563EB),
+      ClientTheme.ocean => const Color(0xFF3B82F6),
+      ClientTheme.forest => const Color(0xFF10B981),
+      ClientTheme.dusk => const Color(0xFFEC4899),
+      ClientTheme.sand => const Color(0xFF9A3412),
     },
     secondaryContainer: Color(active),
     onSecondaryContainer: Color(ink),
-    tertiary: Color(theme.isLight ? 0xFF006D3F : 0xFF55DF9A),
-    error: Color(theme.isLight ? 0xFF9E0D22 : 0xFFFF7D86),
+    tertiary: Color(theme.isLight ? 0xFF059669 : 0xFF00E699),
+    error: Color(theme.isLight ? 0xFFDC2626 : 0xFFFF4D6D),
     surface: Color(surface),
     surfaceDim: Color(canvas),
     surfaceContainerLowest: Color(canvas),
@@ -112,14 +112,63 @@ ColorScheme clientColorScheme(ClientTheme theme) {
   );
 }
 
+/// Theme-adaptive token set matching each ClientTheme palette.
+SurprisingTokens clientTokensFor(ClientTheme theme) {
+  final c = clientColorScheme(theme);
+  const base = SurprisingTokens.darkSpace;
+  return SurprisingTokens(
+    bgVoid: c.surfaceDim,
+    bgElevated1: c.surface,
+    bgElevated2: c.surfaceContainer,
+    bgElevated3: c.primaryContainer,
+    bgElevated4: c.secondaryContainer,
+    auroraCyan: c.primary,
+    auroraMagenta: base.auroraMagenta,
+    auroraViolet: c.secondary,
+    auroraAcid: base.auroraAcid,
+    auroraCorona: base.auroraCorona,
+    upBase: c.tertiary,
+    upSoftBg: c.tertiary.withValues(alpha: 0.14),
+    upGlow: c.tertiary.withValues(alpha: 0.25),
+    upTextOn: c.onPrimary,
+    downBase: c.error,
+    downSoftBg: c.error.withValues(alpha: 0.14),
+    downGlow: c.error.withValues(alpha: 0.25),
+    downTextOn: Colors.white,
+    warning: base.warning,
+    danger: c.error,
+    info: c.primary,
+    success: c.tertiary,
+    textPrimary: c.onSurface,
+    textSecondary: c.onSurfaceVariant,
+    textTertiary: c.onSurfaceVariant.withValues(alpha: 0.76),
+    textDisabled: c.onSurfaceVariant.withValues(alpha: 0.48),
+    textInverse: c.onPrimary,
+    borderSubtle: c.outlineVariant.withValues(alpha: 0.6),
+    borderDefault: c.outlineVariant,
+    borderStrong: c.outline,
+    borderFocus: c.primary,
+  );
+}
+
+double clientCornerRadius(ClientTheme theme) => switch (theme) {
+  ClientTheme.forest || ClientTheme.sand => 8,
+  ClientTheme.dark => 10,
+  ClientTheme.light || ClientTheme.ocean => 12,
+  ClientTheme.dusk => 14,
+};
+
 ThemeData buildClientTheme(ClientTheme theme) {
   final colors = clientColorScheme(theme);
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+  final radius = clientCornerRadius(theme);
+  final shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(radius),
+  );
   return ThemeData(
     useMaterial3: true,
     brightness: colors.brightness,
     colorScheme: colors,
-    extensions: const [SurprisingTokens.darkSpace],
+    extensions: [clientTokensFor(theme)],
     scaffoldBackgroundColor: colors.surfaceDim,
     canvasColor: colors.surfaceDim,
     dividerColor: colors.outlineVariant,
@@ -142,8 +191,8 @@ ThemeData buildClientTheme(ClientTheme theme) {
       contentTextStyle: TextStyle(color: colors.onInverseSurface, fontSize: 13),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: colors.surfaceContainer,
-      modalBackgroundColor: colors.surfaceContainer,
+      backgroundColor: colors.surfaceDim,
+      modalBackgroundColor: colors.surfaceDim,
       surfaceTintColor: Colors.transparent,
       dragHandleColor: colors.outline,
       shape: const RoundedRectangleBorder(
@@ -156,21 +205,21 @@ ThemeData buildClientTheme(ClientTheme theme) {
       backgroundColor: colors.surfaceContainer,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
+        borderRadius: BorderRadius.circular(radius),
         side: BorderSide(color: colors.outline),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: colors.surfaceContainer,
+      color: colors.surfaceDim,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
+        borderRadius: BorderRadius.circular(radius),
         side: BorderSide(color: colors.outline),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: colors.surface,
-      indicatorColor: colors.primaryContainer,
+      backgroundColor: colors.surfaceDim,
+      indicatorColor: colors.primary.withValues(alpha: 0.14),
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
@@ -190,8 +239,8 @@ ThemeData buildClientTheme(ClientTheme theme) {
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: colors.surfaceContainerHighest,
-      selectedColor: colors.primaryContainer,
+      backgroundColor: Colors.transparent,
+      selectedColor: colors.primary.withValues(alpha: 0.14),
       side: BorderSide(color: colors.outlineVariant),
       labelStyle: TextStyle(
         color: colors.onSurface,
@@ -199,7 +248,7 @@ ThemeData buildClientTheme(ClientTheme theme) {
         fontWeight: FontWeight.w700,
       ),
       secondaryLabelStyle: TextStyle(
-        color: colors.onSurface,
+        color: colors.primary,
         fontSize: 11,
         fontWeight: FontWeight.w800,
       ),
@@ -207,7 +256,7 @@ ThemeData buildClientTheme(ClientTheme theme) {
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        backgroundColor: colors.surfaceContainerHighest,
+        backgroundColor: Colors.transparent,
         foregroundColor: colors.onSurface,
         shape: shape,
       ),
@@ -216,13 +265,14 @@ ThemeData buildClientTheme(ClientTheme theme) {
       style: FilledButton.styleFrom(
         backgroundColor: colors.primary,
         foregroundColor: colors.onPrimary,
-        disabledBackgroundColor: colors.surfaceContainerHighest,
+        disabledBackgroundColor: colors.outlineVariant.withValues(alpha: 0.25),
         disabledForegroundColor: colors.onSurfaceVariant,
         shape: shape,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        backgroundColor: Colors.transparent,
         foregroundColor: colors.onSurface,
         side: BorderSide(color: colors.outline),
         shape: shape,
@@ -230,7 +280,7 @@ ThemeData buildClientTheme(ClientTheme theme) {
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: Colors.transparent,
-      indicatorColor: colors.primaryContainer,
+      indicatorColor: colors.primary.withValues(alpha: 0.14),
       selectedIconTheme: IconThemeData(color: colors.primary),
       unselectedIconTheme: IconThemeData(color: colors.onSurfaceVariant),
       selectedLabelTextStyle: TextStyle(
@@ -240,36 +290,37 @@ ThemeData buildClientTheme(ClientTheme theme) {
       unselectedLabelTextStyle: TextStyle(color: colors.onSurfaceVariant),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: colors.surface,
+      backgroundColor: colors.surfaceDim,
       foregroundColor: colors.onSurface,
       surfaceTintColor: Colors.transparent,
     ),
     inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: colors.surfaceContainerHighest,
+      filled: false,
       activeIndicatorBorder: BorderSide.none,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(radius),
         borderSide: BorderSide(color: colors.outlineVariant),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(radius),
         borderSide: BorderSide(color: colors.outlineVariant),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(radius),
         borderSide: BorderSide(color: colors.primary, width: 1.5),
       ),
       disabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: colors.outlineVariant.withValues(alpha: .55)),
+        borderRadius: BorderRadius.circular(radius),
+        borderSide: BorderSide(
+          color: colors.outlineVariant.withValues(alpha: .55),
+        ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(radius),
         borderSide: BorderSide(color: colors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(radius),
         borderSide: BorderSide(color: colors.error, width: 1.5),
       ),
     ),

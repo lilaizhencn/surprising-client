@@ -4,6 +4,7 @@ import 'i18n/client_messages.dart';
 import 'models.dart';
 import 'notification_router.dart';
 import 'notification_settings_page.dart';
+import 'ui/theme/tokens.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({required this.state, super.key});
@@ -137,11 +138,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    const bgColor = Color(0xFF0A0A12);
+    final colors = Theme.of(context).colorScheme;
     final unreadCount = items.where((it) => !it.isRead).length;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: colors.surfaceDim,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -154,15 +155,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF00C6FF), Color(0xFF7B4397)],
+                  gradient: LinearGradient(
+                    colors: [colors.primary, colors.secondary],
                   ),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   '$unreadCount',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: colors.onPrimary,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -229,15 +230,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                gradient: selected
-                    ? const LinearGradient(
-                        colors: [Color(0xFF00C6FF), Color(0xFF7B4397)],
-                      )
-                    : null,
-                color: selected ? null : const Color(0x801E1E2E),
+                color: selected
+                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.14)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: selected ? Colors.transparent : const Color(0xFF2F2F43),
+                  color: selected
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outlineVariant,
                   width: 1,
                 ),
               ),
@@ -245,7 +245,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 child: Text(
                   cat.label,
                   style: TextStyle(
-                    color: selected ? Colors.white : const Color(0xFFB0B0C0),
+                    color: selected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 12,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
                   ),
@@ -300,13 +302,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final (icon, iconColor) = _resolveCategoryStyle(item.category);
     final hasDeepLink = item.route != null && item.route!.isNotEmpty;
 
+    final colors = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: item.isRead ? const Color(0x401E1E2E) : const Color(0x801E1E2E),
-        borderRadius: BorderRadius.circular(14),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
         border: Border.all(
-          color: item.isRead ? const Color(0xFF2F2F43) : const Color(0x6600C6FF),
+          color: item.isRead
+              ? colors.outlineVariant.withValues(alpha: 0.7)
+              : colors.primary.withValues(alpha: 0.55),
           width: 1,
         ),
       ),

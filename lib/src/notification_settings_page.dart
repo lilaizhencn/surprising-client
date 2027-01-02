@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'i18n/client_messages.dart';
 import 'models.dart';
+import 'ui/theme/tokens.dart';
 
 /// 通知设置页面 (暗黑科技风毛玻璃风格)
 class NotificationSettingsPage extends StatefulWidget {
@@ -75,10 +76,10 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    const bgColor = Color(0xFF0A0A12);
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: bgColor,
+      backgroundColor: colors.surfaceDim,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -267,12 +268,13 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   }
 
   Widget _buildSectionHeader(String title) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Color(0xFFB0B0C0),
+        style: TextStyle(
+          color: colors.onSurfaceVariant,
           fontSize: 13,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
@@ -282,18 +284,12 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   }
 
   Widget _buildGlassCard({required List<Widget> children}) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0x801E1E2E), // 50% opacity 毛玻璃卡片
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF2F2F43), width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1A000078),
-            offset: Offset(0, 4),
-            blurRadius: 12,
-          ),
-        ],
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
+        border: Border.all(color: colors.outlineVariant, width: 1),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
@@ -308,6 +304,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -319,8 +316,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Color(0xFFFFFFFF),
+                  style: TextStyle(
+                    color: colors.onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                   ),
@@ -328,8 +325,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    color: Color(0xFFB0B0C0),
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
                     fontSize: 12,
                   ),
                 ),
@@ -339,10 +336,10 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
           const SizedBox(width: 8),
           Switch(
             value: value,
-            activeThumbColor: const Color(0xFF00C6FF),
-            activeTrackColor: const Color(0x4D00C6FF),
-            inactiveThumbColor: const Color(0xFFB0B0C0),
-            inactiveTrackColor: const Color(0xFF2F2F43),
+            activeThumbColor: colors.primary,
+            activeTrackColor: colors.primary.withValues(alpha: 0.3),
+            inactiveThumbColor: colors.onSurfaceVariant,
+            inactiveTrackColor: colors.outlineVariant.withValues(alpha: 0.4),
             onChanged: onChanged,
           ),
         ],

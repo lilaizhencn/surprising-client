@@ -616,10 +616,15 @@ class _TradingState extends State<_Trading> with WidgetsBindingObserver {
     }
   }
 
-  String _methodLabel(String code) => asString(
-    methods.where((m) => m['code'] == code).firstOrNull?['label'],
-    fallback: code,
-  );
+  String _methodLabel(String code) {
+    final serverLabel = asString(
+      methods.where((m) => m['code'] == code).firstOrNull?['label'],
+    );
+    if (serverLabel.isNotEmpty && serverLabel.toUpperCase() != code.toUpperCase()) {
+      return serverLabel;
+    }
+    return c2cPaymentMethodLabel(code);
+  }
 
   List<Widget> marketView() {
     final currentFiat = asString(market['fiat']);
@@ -2250,10 +2255,15 @@ class _PublicC2cPreviewState extends State<_PublicC2cPreview> {
     }
   }
 
-  String _methodLabel(String code) => asString(
-    methods.where((m) => m['code'] == code).firstOrNull?['label'],
-    fallback: code,
-  );
+  String _methodLabel(String code) {
+    final serverLabel = asString(
+      methods.where((m) => m['code'] == code).firstOrNull?['label'],
+    );
+    if (serverLabel.isNotEmpty && serverLabel.toUpperCase() != code.toUpperCase()) {
+      return serverLabel;
+    }
+    return c2cPaymentMethodLabel(code);
+  }
 
   @override
   Widget build(BuildContext context) {

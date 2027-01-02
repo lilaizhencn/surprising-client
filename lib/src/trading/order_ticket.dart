@@ -1079,47 +1079,99 @@ class OrderMetaRow extends StatelessWidget {
 }
 
 class OrderAmountSlider extends StatelessWidget {
-  const OrderAmountSlider({super.key});
+  const OrderAmountSlider({this.value = 0.0, this.onChanged, super.key});
+
+  final double value;
+  final ValueChanged<double>? onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final pct = value.clamp(0.0, 1.0);
+    final colors = Theme.of(context).colorScheme;
     return SizedBox(
-      height: 24,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            left: 8,
-            right: 8,
-            child: Container(
-              height: 3,
-              color: Theme.of(context).colorScheme.outlineVariant,
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(5, (index) {
-              return Transform.rotate(
-                angle: math.pi / 4,
-                child: Container(
-                  width: index == 0 ? 14 : 10,
-                  height: index == 0 ? 14 : 10,
-                  decoration: BoxDecoration(
-                    color: index == 0
-                        ? Theme.of(context).colorScheme.surface
-                        : Theme.of(context).colorScheme.surface,
-                    border: Border.all(
-                      color: index == 0
-                          ? Theme.of(context).colorScheme.onSurface
-                          : Theme.of(context).colorScheme.outlineVariant,
-                      width: 1.5,
+      height: 28,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final trackWidth = math.max(0.0, constraints.maxWidth - 16);
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: onChanged == null
+                ? null
+                : (details) {
+                    final dx = (details.localPosition.dx - 8).clamp(0.0, trackWidth);
+                    onChanged!(trackWidth > 0 ? dx / trackWidth : 0.0);
+                  },
+            onHorizontalDragUpdate: onChanged == null
+                ? null
+                : (details) {
+                    final dx = (details.localPosition.dx - 8).clamp(0.0, trackWidth);
+                    onChanged!(trackWidth > 0 ? dx / trackWidth : 0.0);
+                  },
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  left: 8,
+                  right: 8,
+                  child: Container(
+                    height: 5,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFF00E5FF).withValues(alpha: 0.22),
+                          const Color(0xFF6366F1).withValues(alpha: 0.22),
+                          const Color(0xFFEC4899).withValues(alpha: 0.22),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              );
-            }),
-          ),
-        ],
+                Positioned(
+                  left: 8,
+                  width: trackWidth * pct,
+                  child: Container(
+                    height: 5,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF00E5FF),
+                          Color(0xFF6366F1),
+                          Color(0xFFEC4899),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(5, (index) {
+                    final stop = index / 4.0;
+                    final active = pct >= stop - 0.01;
+                    return GestureDetector(
+                      onTap: onChanged == null ? null : () => onChanged!(stop),
+                      child: Container(
+                        width: index == 0 || (pct - stop).abs() < 0.05 ? 14 : 10,
+                        height: index == 0 || (pct - stop).abs() < 0.05 ? 14 : 10,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: active ? Colors.white : colors.surfaceDim,
+                          border: Border.all(
+                            color: active
+                                ? const Color(0xFF00E5FF)
+                                : colors.outlineVariant,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

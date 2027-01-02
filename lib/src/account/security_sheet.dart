@@ -668,7 +668,7 @@ class _SecuritySheetState extends State<SecuritySheet>
                   icon: const Icon(Icons.login),
                   label: const LText('重新登录验证身份'),
                 ),
-              SectionTitle(title: clientLabel(context, '登录验证方式')),
+              SectionTitle(title: clientLabel(context, '登录二次验证')),
               for (final method in methods)
                 if (method['type'] == 'TOTP')
                   Card(

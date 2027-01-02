@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../models.dart';
@@ -171,17 +170,15 @@ class _GridStrategySheetState extends State<GridStrategySheet> {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          decoration: BoxDecoration(
-            color: const Color(0xE612121E),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-          ),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-          child: SingleChildScrollView(
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceDim,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(top: BorderSide(color: colors.outline)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -493,9 +490,7 @@ class _GridStrategySheetState extends State<GridStrategySheet> {
               ],
             ),
           ),
-        ),
-      ),
-    );
+        );
   }
 }
 

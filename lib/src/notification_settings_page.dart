@@ -141,7 +141,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 onChanged: (val) => _savePreferences(p.copyWith(marketVolatilityPush: val)),
               ),
               if (p.marketVolatilityPush) ...[
-                const Divider(color: Color(0xFF2F2F43), height: 1),
+                Divider(color: Theme.of(context).dividerColor, height: 1),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Column(
@@ -176,9 +176,9 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                       const SizedBox(height: 8),
                       SliderTheme(
                         data: SliderTheme.of(context).copyWith(
-                          activeTrackColor: const Color(0xFF00C6FF),
-                          inactiveTrackColor: const Color(0xFF2F2F43),
-                          thumbColor: Colors.white,
+                          activeTrackColor: Theme.of(context).colorScheme.primary,
+                          inactiveTrackColor: Theme.of(context).dividerColor,
+                          thumbColor: Theme.of(context).colorScheme.onPrimary,
                         ),
                         child: Slider(
                           value: p.marketVolatilityThresholdPct.clamp(1.0, 30.0),
@@ -212,7 +212,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 value: p.securityLoginPush,
                 onChanged: (val) => _savePreferences(p.copyWith(securityLoginPush: val)),
               ),
-              const Divider(color: Color(0xFF2F2F43), height: 1),
+              Divider(color: Theme.of(context).dividerColor, height: 1),
               _buildSwitchRow(
                 title: '安全邮件通知',
                 subtitle: '同步向注册邮箱发送登录验证与安全日志',
@@ -232,7 +232,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 value: p.tradingFillPush,
                 onChanged: (val) => _savePreferences(p.copyWith(tradingFillPush: val)),
               ),
-              const Divider(color: Color(0xFF2F2F43), height: 1),
+              Divider(color: Theme.of(context).dividerColor, height: 1),
               _buildSwitchRow(
                 title: '强平与爆仓预警',
                 subtitle: '合约保证金率不足或触发强平前极度重要风险预警',
@@ -252,7 +252,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
                 value: p.assetTransferPush,
                 onChanged: (val) => _savePreferences(p.copyWith(assetTransferPush: val)),
               ),
-              const Divider(color: Color(0xFF2F2F43), height: 1),
+              Divider(color: Theme.of(context).dividerColor, height: 1),
               _buildSwitchRow(
                 title: 'C2C 订单状态更新',
                 subtitle: '买家付款、卖家放币及聊天消息即时推送',

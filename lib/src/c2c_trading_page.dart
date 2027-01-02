@@ -741,7 +741,9 @@ class _TradingState extends State<_Trading> with WidgetsBindingObserver {
               .map(
                 (a) => DropdownMenuItem(
                   value: asString(a['accountId']),
-                  child: Text('${a['methodCode']} ${a['maskedLabel']}'),
+                  child: Text(
+                    '${_methodLabel(asString(a['methodCode']))} ${a['maskedLabel']}',
+                  ),
                 ),
               )
               .toList(),
@@ -1012,7 +1014,68 @@ class _TradingState extends State<_Trading> with WidgetsBindingObserver {
                     ? null
                     : () => unawaited(
                         act(() async {
-                          if (await confirm('已按本订单收款资料实际完成付款？')) {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (dialog) {
+                              final c = Theme.of(dialog).colorScheme;
+                              return AlertDialog(
+                                title: const LText('确认已付款'),
+                                content: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: c.error.withValues(alpha: 0.1),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: c.error.withValues(alpha: 0.35),
+                                        ),
+                                      ),
+                                      child: LText(
+                                        '请确认已完成实际转账后再点击确认，恶意标记付款可能导致账号受限。',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: c.error,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      '付款金额：${c2cDecimal(asString(row['fiatAmount']))} ${c2cFiatLabel(asString(m['fiat']))}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '收款方式：${_methodLabel(asString(payment['methodCode']))}',
+                                    ),
+                                    if (asString(payment['holderName']).isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text('收款姓名：${payment['holderName']}'),
+                                    ],
+                                    if (asString(payment['accountNumber']).isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text('收款账号：${payment['accountNumber']}'),
+                                    ],
+                                  ],
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(dialog, false),
+                                    child: const LText('返回'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () => Navigator.pop(dialog, true),
+                                    child: const LText('确认已付款'),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                          if (confirmed == true) {
                             await post('/orders/${row['orderId']}/paid', {
                               'proofId': null,
                             });
@@ -1287,7 +1350,7 @@ class _TradingState extends State<_Trading> with WidgetsBindingObserver {
             (a) => a['status'] == 'APPROVED' && a['fiat'] == market['fiat'],
           ))
             asString(account['accountId']):
-                '${account['methodCode']} ${account['maskedLabel']}',
+                '${_methodLabel(asString(account['methodCode']))} ${account['maskedLabel']}',
         },
       },
     );

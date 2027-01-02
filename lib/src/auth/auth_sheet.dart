@@ -144,6 +144,61 @@ class _AuthSheetState extends State<AuthSheet> {
     super.dispose();
   }
 
+  Future<void> _startSocialOAuth(
+    AppState state,
+    String provider,
+    String label,
+  ) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      final providers = await state.api.socialAuthProviders();
+      final enabled = asMap(providers[provider])['enabled'] == true;
+      if (!enabled) {
+        if (mounted) setState(() => message = '$label 登录暂未配置。');
+        return;
+      }
+      final started = await state.api.startSocialAuth(
+        provider,
+        inviteCode: invitation.text.trim(),
+      );
+      final authUrl = asString(started['authorizationUrl']);
+      final flowId = asString(started['flowId']);
+      final verifier = asString(started['verifier']);
+      if (authUrl.isEmpty || flowId.isEmpty || verifier.isEmpty) {
+        if (mounted) setState(() => message = '$label 授权发起失败，请重试。');
+        return;
+      }
+      await launchUrl(Uri.parse(authUrl), mode: LaunchMode.externalApplication);
+      final deadline = DateTime.now().add(const Duration(minutes: 3));
+      while (mounted && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (!mounted) return;
+        final result = await state.api.completeSocialAuth(
+          provider,
+          flowId: flowId,
+          verifier: verifier,
+        );
+        if (result['pending'] == true) continue;
+        if (result['user'] != null || result['accessToken'] != null) {
+          await state.refreshPrivateData();
+          if (mounted && Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          }
+          return;
+        }
+      }
+      if (mounted) setState(() => message = '$label 授权已超时，请重试。');
+    } catch (err) {
+      if (mounted) setState(() => message = '$label 登录失败：$err');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> submit(AppState state) async {
     if (busy) return;
     if (['login', 'register'].contains(mode) && !legalReady) {
@@ -519,7 +574,7 @@ class _AuthSheetState extends State<AuthSheet> {
                     tooltip: 'X',
                     enabled: !busy && legalReady,
                     loading: false,
-                    onTap: () => setState(() => message = 'X 登录暂未配置。'),
+                    onTap: () => unawaited(_startSocialOAuth(state, 'x', 'X')),
                     child: Text(
                       '𝕏',
                       style: TextStyle(
@@ -535,7 +590,9 @@ class _AuthSheetState extends State<AuthSheet> {
                     tooltip: 'Instagram',
                     enabled: !busy && legalReady,
                     loading: false,
-                    onTap: () => setState(() => message = 'Instagram 登录暂未配置。'),
+                    onTap: () => unawaited(
+                      _startSocialOAuth(state, 'instagram', 'Instagram'),
+                    ),
                     child: const Icon(
                       Icons.camera_alt_outlined,
                       size: 20,

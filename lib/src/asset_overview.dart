@@ -1,6 +1,8 @@
 import 'i18n/client_messages.dart';
 import 'package:material_ui/material_ui.dart';
+import 'app_scope.dart';
 import 'app_state.dart';
+import 'c2c_trading_page.dart';
 import 'exchange_widgets.dart';
 import 'models.dart';
 
@@ -305,6 +307,18 @@ class _AssetOverviewState extends State<AssetOverview> {
             action('充值', Icons.south, widget.onDeposit),
             action('提币', Icons.north, widget.onWithdraw),
             action('划转', Icons.swap_horiz, widget.onTools),
+            action(
+              'C2C',
+              Icons.storefront_outlined,
+              () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AppScope(
+                    notifier: state,
+                    child: const Scaffold(body: SafeArea(child: C2cTradingPage())),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 30),

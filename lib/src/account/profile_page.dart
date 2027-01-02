@@ -18,7 +18,9 @@ import 'proof_of_reserves_page.dart';
 import '../kyc_application_page.dart';
 import '../legal/legal_pages.dart';
 import '../notification_settings_page.dart';
+import '../ui/floating_toast.dart';
 import '../ui/theme/tokens.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -110,84 +112,7 @@ class ProfilePage extends StatelessWidget {
         ),
         if (state.isLoggedIn) ...[
           const SizedBox(height: 8),
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: LText(
-                        '第三方账号与推送',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => NotificationSettingsPage(state: state),
-                        ),
-                      ),
-                      child: const LText('通知设置'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _ProfileSocialBadge(
-                      label: 'Google',
-                      onTap: () => showSecuritySheet(context),
-                      child: Image.asset(
-                        'assets/branding/google-g.png',
-                        width: 20,
-                        height: 20,
-                        excludeFromSemantics: true,
-                      ),
-                    ),
-                    _ProfileSocialBadge(
-                      label: 'Telegram',
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => NotificationSettingsPage(state: state),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.send_rounded,
-                        size: 20,
-                        color: Color(0xFF26A5E4),
-                      ),
-                    ),
-                    _ProfileSocialBadge(
-                      label: 'X',
-                      onTap: () => showSecuritySheet(context),
-                      child: Text(
-                        '𝕏',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    _ProfileSocialBadge(
-                      label: 'Instagram',
-                      onTap: () => showSecuritySheet(context),
-                      child: const Icon(
-                        Icons.camera_alt_outlined,
-                        size: 20,
-                        color: Color(0xFFE1306C),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          _SocialBindingsCard(state: state),
         ],
         if (state.isLoggedIn)
           ListTile(
@@ -497,48 +422,274 @@ class _KycStatusPill extends StatelessWidget {
   }
 }
 
-class _ProfileSocialBadge extends StatelessWidget {
-  const _ProfileSocialBadge({
-    required this.label,
-    required this.onTap,
-    required this.child,
-  });
+class _SocialBindingsCard extends StatefulWidget {
+  const _SocialBindingsCard({required this.state});
+  final AppState state;
 
-  final String label;
-  final VoidCallback onTap;
-  final Widget child;
+  @override
+  State<_SocialBindingsCard> createState() => _SocialBindingsCardState();
+}
+
+class _SocialBindingsCardState extends State<_SocialBindingsCard> {
+  Map<String, Map<String, dynamic>> _bindings = {};
+  bool _busy = false;
+  int? _ownerId;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownerId = widget.state.session?.user.userId;
+    unawaited(_load());
+  }
+
+  @override
+  void didUpdateWidget(covariant _SocialBindingsCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextOwner = widget.state.session?.user.userId;
+    if (nextOwner != _ownerId) {
+      _ownerId = nextOwner;
+      _bindings = {};
+      if (nextOwner != null) unawaited(_load());
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      final list = await widget.state.api.socialBindings();
+      if (!mounted) return;
+      setState(() {
+        _bindings = {
+          for (final item in list)
+            (item['provider']?.toString() ?? '').toUpperCase(): item,
+        };
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _handleProviderTap(String provider, String label) async {
+    if (_busy) return;
+    final info = _bindings[provider];
+    final bound = info?['bound'] == true;
+    final configured = info?['configured'] != false;
+    if (bound) {
+      final action = await showModalBottomSheet<String>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheet) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(
+                  info?['displayName']?.toString() ??
+                      info?['username']?.toString() ??
+                      '已绑定',
+                ),
+              ),
+              if (provider == 'TELEGRAM')
+                ListTile(
+                  leading: const Icon(Icons.notifications_active_outlined),
+                  title: const LText('Telegram 通知设置'),
+                  onTap: () => Navigator.pop(sheet, 'notify'),
+                ),
+              ListTile(
+                leading: Icon(
+                  Icons.link_off_rounded,
+                  color: Theme.of(sheet).colorScheme.error,
+                ),
+                title: LText(
+                  '解除绑定',
+                  style: TextStyle(color: Theme.of(sheet).colorScheme.error),
+                ),
+                onTap: () => Navigator.pop(sheet, 'unbind'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted) return;
+      if (action == 'notify') {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => NotificationSettingsPage(state: widget.state),
+          ),
+        );
+      } else if (action == 'unbind') {
+        setState(() => _busy = true);
+        try {
+          await widget.state.api.unbindSocialProvider(provider);
+          await _load();
+          if (mounted) showClientToast(context, '已解绑 $label');
+        } catch (err) {
+          if (mounted) {
+            showClientToast(context, '$err', tone: ClientToastTone.error);
+          }
+        } finally {
+          if (mounted) setState(() => _busy = false);
+        }
+      }
+      return;
+    }
+
+    if (!configured) {
+      showClientToast(context, '$label 暂未配置，敬请期待');
+      return;
+    }
+
+    setState(() => _busy = true);
+    try {
+      final started = await widget.state.api.startSocialBind(provider);
+      final url = (started['deepLink'] ?? started['authorizeUrl'])?.toString();
+      if (url != null && url.isNotEmpty) {
+        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+        if (mounted) {
+          showClientToast(context, '请在外部页面完成 $label 授权后返回刷新');
+        }
+      } else if (provider == 'GOOGLE') {
+        if (mounted) showSecuritySheet(context);
+      }
+    } catch (err) {
+      if (mounted) {
+        showClientToast(context, '$err', tone: ClientToastTone.error);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return InkWell(
-      borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: colors.outlineVariant),
+    Widget item(String code, String label, Widget glyph) {
+      final bound = _bindings[code]?['bound'] == true;
+      return InkWell(
+        borderRadius: BorderRadius.circular(SurprisingTokens.radiusSm),
+        onTap: () => unawaited(_handleProviderTap(code, label)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: bound
+                          ? colors.primary.withValues(alpha: 0.12)
+                          : Colors.transparent,
+                      border: Border.all(
+                        color: bound ? colors.primary : colors.outlineVariant,
+                        width: bound ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Center(child: glyph),
+                  ),
+                  if (bound)
+                    Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: Container(
+                        width: 16,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: colors.tertiary,
+                          border: Border.all(color: colors.surfaceDim, width: 1.5),
+                        ),
+                        child: const Icon(
+                          Icons.check,
+                          size: 10,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              child: Center(child: child),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: SurprisingTokens.text2xs,
-                color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: SurprisingTokens.text2xs,
+                  color: bound ? colors.primary : colors.onSurfaceVariant,
+                  fontWeight: bound ? FontWeight.w700 : FontWeight.w500,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+      );
+    }
+
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: LText(
+                  '第三方账号与推送',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => NotificationSettingsPage(state: widget.state),
+                  ),
+                ),
+                child: const LText('通知设置'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              item(
+                'GOOGLE',
+                'Google',
+                Image.asset(
+                  'assets/branding/google-g.png',
+                  width: 20,
+                  height: 20,
+                  excludeFromSemantics: true,
+                ),
+              ),
+              item(
+                'TELEGRAM',
+                'Telegram',
+                const Icon(Icons.send_rounded, size: 20, color: Color(0xFF26A5E4)),
+              ),
+              item(
+                'X',
+                'X',
+                Text(
+                  '𝕏',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: colors.onSurface,
+                  ),
+                ),
+              ),
+              item(
+                'INSTAGRAM',
+                'Instagram',
+                const Icon(
+                  Icons.camera_alt_outlined,
+                  size: 20,
+                  color: Color(0xFFE1306C),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

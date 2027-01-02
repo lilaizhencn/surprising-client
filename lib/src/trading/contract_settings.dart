@@ -333,53 +333,170 @@ class ProductLifecyclePanel extends StatelessWidget {
             if (chain.isEmpty)
               const LText('暂无同到期期权链')
             else
-              Column(
-                children: [
-                  InfoLine(
-                    label: clientLabel(context, '同到期期权链'),
-                    value: 'CALL / 行权价 / PUT',
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outlineVariant,
                   ),
-                  for (final row in chain)
-                    Row(
-                      children: [
-                        for (final isCall in [true, false]) ...[
-                          if (!isCall)
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '↗ 看涨 CALL',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(context).colorScheme.tertiary,
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 84,
+                            child: Text(
+                              clientLabel(context, '行权价'),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              '看跌 PUT ↘',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    for (final row in chain)
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant
+                                  .withValues(alpha: 0.45),
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
                             Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final contract in row.calls)
+                                    _OptionChainCell(
+                                      key: ValueKey(
+                                        'option-chain-${contract.instrumentId}',
+                                      ),
+                                      contract: contract,
+                                      selected:
+                                          contract.instrumentId ==
+                                          instrument.instrumentId,
+                                      isCall: true,
+                                      onTap: () => unawaited(
+                                        state.selectSymbol(contract.symbol),
+                                      ),
+                                    ),
+                                  if (row.calls.isEmpty)
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 10),
+                                      child: Text(
+                                        '—',
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              width: 84,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                border: Border.symmetric(
+                                  vertical: BorderSide(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .outlineVariant
+                                        .withValues(alpha: 0.55),
+                                  ),
+                                ),
+                              ),
                               child: Text(
                                 scaledAmount(
                                   row.strikeUnits,
                                   instrument.quoteScaleUnits,
                                 ),
                                 textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
                               ),
                             ),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                for (final contract
-                                    in isCall ? row.calls : row.puts)
-                                  TextButton(
-                                    key: ValueKey(
-                                      'option-chain-${contract.instrumentId}',
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final contract in row.puts)
+                                    _OptionChainCell(
+                                      key: ValueKey(
+                                        'option-chain-${contract.instrumentId}',
+                                      ),
+                                      contract: contract,
+                                      selected:
+                                          contract.instrumentId ==
+                                          instrument.instrumentId,
+                                      isCall: false,
+                                      onTap: () => unawaited(
+                                        state.selectSymbol(contract.symbol),
+                                      ),
                                     ),
-                                    onPressed: () => unawaited(
-                                      state.selectSymbol(contract.symbol),
+                                  if (row.puts.isEmpty)
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 10),
+                                      child: Text(
+                                        '—',
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
-                                    child: Text(
-                                      '${contract.symbol}\n${contract.status}',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(fontSize: 10),
-                                    ),
-                                  ),
-                                if ((isCall ? row.calls : row.puts).isEmpty)
-                                  const Text('--'),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ],
-                    ),
-                ],
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
           ] else ...[
             const SizedBox(height: 8),
@@ -923,6 +1040,66 @@ class _SymbolPickerSheetState extends State<_SymbolPickerSheet> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OptionChainCell extends StatelessWidget {
+  const _OptionChainCell({
+    super.key,
+    required this.contract,
+    required this.selected,
+    required this.isCall,
+    required this.onTap,
+  });
+
+  final Instrument contract;
+  final bool selected;
+  final bool isCall;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final accent = isCall ? colors.tertiary : colors.error;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        decoration: selected
+            ? BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.10),
+                border: Border.all(color: colors.primary, width: 1.2),
+              )
+            : null,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              contract.symbol,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected ? colors.primary : accent,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              contract.status == 'TRADING' ? '交易中' : contract.status,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 9.5,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
       ),
     );

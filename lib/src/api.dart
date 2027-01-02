@@ -2771,6 +2771,44 @@ class ApiClient {
     return put('/api/v1/user/notification-preferences', preferences);
   }
 
+  Future<List<Map<String, dynamic>>> socialBindings() async {
+    final res = asMap(await _send('GET', '/api/v1/user/social/bindings'));
+    return asList(res['providers']).map(asMap).toList();
+  }
+
+  Future<Map<String, dynamic>> startSocialBind(String provider) async {
+    return post('/api/v1/user/social/bind/${provider.toLowerCase()}/start', {});
+  }
+
+  Future<void> unbindSocialProvider(String provider) async {
+    await _send('DELETE', '/api/v1/user/social/bindings/${provider.toLowerCase()}');
+  }
+
+  Future<Map<String, dynamic>> socialAuthProviders() async {
+    return asMap(await _send('GET', '/api/v1/auth/social/providers'));
+  }
+
+  Future<Map<String, dynamic>> startSocialAuth(
+    String provider, {
+    String? inviteCode,
+  }) async {
+    return post('/api/v1/auth/social/${provider.toLowerCase()}/start', {
+      if (inviteCode != null && inviteCode.trim().isNotEmpty)
+        'inviteCode': inviteCode.trim(),
+    });
+  }
+
+  Future<Map<String, dynamic>> completeSocialAuth(
+    String provider, {
+    required String flowId,
+    required String verifier,
+  }) async {
+    return post('/api/v1/auth/social/${provider.toLowerCase()}/complete', {
+      'flowId': flowId,
+      'verifier': verifier,
+    });
+  }
+
   Future<Map<String, dynamic>> put(
     String path,
     Map<String, dynamic> body, {

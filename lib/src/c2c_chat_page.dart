@@ -1,6 +1,7 @@
 import 'i18n/client_messages.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -924,7 +925,13 @@ class _C2cChatRoomState extends State<C2cChatRoom> with WidgetsBindingObserver {
         allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
       );
       if (!current || file == null) return;
-      final bytes = await file.readAsBytes();
+      var bytes = await file.readAsBytes();
+      if (!current) return;
+      final ext = (file.extension ?? '').toLowerCase();
+      if ((ext == 'jpg' || ext == 'jpeg' || ext == 'png') &&
+          bytes.length > 300 * 1024) {
+        bytes = await _compressChatImage(bytes);
+      }
       if (!current) return;
       if (bytes.isEmpty || bytes.length > 10485760) {
         setState(() => error = '请选择 10 MB 以内的 JPG、PNG 或 PDF');
@@ -976,6 +983,25 @@ class _C2cChatRoomState extends State<C2cChatRoom> with WidgetsBindingObserver {
     } finally {
       if (current) setState(() => uploading = false);
     }
+  }
+
+  Future<Uint8List> _compressChatImage(Uint8List raw) async {
+    try {
+      final codec = await ui.instantiateImageCodec(raw, targetWidth: 1600);
+      final frame = await codec.getNextFrame();
+      final encoded = await frame.image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      frame.image.dispose();
+      codec.dispose();
+      if (encoded != null) {
+        final out = encoded.buffer.asUint8List();
+        if (out.isNotEmpty && out.length < raw.length) return out;
+      }
+    } catch (_) {
+      // Fallback to original bytes if decoding fails on platform.
+    }
+    return raw;
   }
 
   Future<void> order() async {

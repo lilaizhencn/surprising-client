@@ -1,10 +1,12 @@
 import 'i18n/client_messages.dart';
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'app_state.dart';
 import 'models.dart';
 import 'ui/adaptive_client_layout.dart';
+import 'ui/floating_toast.dart';
 
 List<String> kycRequiredSlots(String type, String applicant, String level) => [
   if (type == 'ID_CARD') ...[
@@ -65,6 +67,7 @@ class _KycApplicationPageState extends State<KycApplicationPage> {
   List<Map<String, dynamic>> countries = [];
   List<Map<String, dynamic>> verificationOptions = [];
   final documents = <String, Map<String, dynamic>>{};
+  final _previewBytes = <String, Uint8List>{};
   DateTime? expires, issued, addressIssued;
   bool loading = true, busy = false;
   String? uploading;
@@ -181,11 +184,17 @@ class _KycApplicationPageState extends State<KycApplicationPage> {
         throw const FormatException('上传材料缺少有效标识');
       }
       if (current && version == generation) {
-        setState(() => documents[slot] = {...uploaded, 'fileName': file.name});
+        setState(() {
+          documents[slot] = {...uploaded, 'fileName': file.name};
+          final ext = (file.extension ?? '').toLowerCase();
+          if (ext == 'jpg' || ext == 'jpeg' || ext == 'png') {
+            _previewBytes[slot] = bytes;
+          }
+        });
       }
     } catch (_) {
-      if (current && version == generation) {
-        setState(() => error = '材料上传失败，请重试');
+      if (current && version == generation && mounted) {
+        showClientToast(context, '材料上传失败，请重试', tone: ClientToastTone.error);
       }
     } finally {
       if (current && version == generation) setState(() => uploading = null);
@@ -205,9 +214,20 @@ class _KycApplicationPageState extends State<KycApplicationPage> {
     });
     try {
       await widget.state.api.deleteKycDocument(id);
-      if (current) setState(() => documents.remove(slot));
+      if (current) {
+        setState(() {
+          documents.remove(slot);
+          _previewBytes.remove(slot);
+        });
+      }
     } catch (_) {
-      if (current) setState(() => error = '材料暂时无法移除，请重试');
+      if (current && mounted) {
+        showClientToast(
+          context,
+          '材料暂时无法移除，请重试',
+          tone: ClientToastTone.error,
+        );
+      }
     } finally {
       if (current) setState(() => uploading = null);
     }
@@ -423,7 +443,36 @@ class _KycApplicationPageState extends State<KycApplicationPage> {
                   ),
                   for (final slot in slots)
                     Card(
+                      color: Colors.transparent,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
+                      ),
                       child: ListTile(
+                        leading: _previewBytes[slot] != null
+                            ? GestureDetector(
+                                onTap: () => showDialog<void>(
+                                  context: context,
+                                  builder: (d) => Dialog(
+                                    child: InteractiveViewer(
+                                      child: Image.memory(_previewBytes[slot]!),
+                                    ),
+                                  ),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Image.memory(
+                                    _previewBytes[slot]!,
+                                    width: 44,
+                                    height: 44,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              )
+                            : const Icon(Icons.description_outlined),
                         title: LText(labels[slot] ?? slot),
                         subtitle: Text(
                           documents.containsKey(slot) &&

@@ -3015,6 +3015,14 @@ class NotificationPreferences {
     required this.assetTransferInApp,
     required this.c2cOrderPush,
     required this.c2cOrderInApp,
+    this.telegramEnabled = false,
+    this.telegramSecurityAlert = true,
+    this.telegramAssetTransfer = true,
+    this.telegramLiquidationRisk = true,
+    this.telegramTradingFill = false,
+    this.telegramC2cOrder = true,
+    this.telegramMarketVolatility = false,
+    this.telegramKycStatus = true,
   });
 
   final bool marketVolatilityPush;
@@ -3030,6 +3038,14 @@ class NotificationPreferences {
   final bool assetTransferInApp;
   final bool c2cOrderPush;
   final bool c2cOrderInApp;
+  final bool telegramEnabled;
+  final bool telegramSecurityAlert;
+  final bool telegramAssetTransfer;
+  final bool telegramLiquidationRisk;
+  final bool telegramTradingFill;
+  final bool telegramC2cOrder;
+  final bool telegramMarketVolatility;
+  final bool telegramKycStatus;
 
   factory NotificationPreferences.defaults() {
     return const NotificationPreferences(
@@ -3046,6 +3062,14 @@ class NotificationPreferences {
       assetTransferInApp: true,
       c2cOrderPush: true,
       c2cOrderInApp: true,
+      telegramEnabled: false,
+      telegramSecurityAlert: true,
+      telegramAssetTransfer: true,
+      telegramLiquidationRisk: true,
+      telegramTradingFill: false,
+      telegramC2cOrder: true,
+      telegramMarketVolatility: false,
+      telegramKycStatus: true,
     );
   }
 
@@ -3064,6 +3088,14 @@ class NotificationPreferences {
       assetTransferInApp: json['assetTransferInApp'] != false,
       c2cOrderPush: json['c2cOrderPush'] != false,
       c2cOrderInApp: json['c2cOrderInApp'] != false,
+      telegramEnabled: json['telegramEnabled'] == true,
+      telegramSecurityAlert: json['telegramSecurityAlert'] != false,
+      telegramAssetTransfer: json['telegramAssetTransfer'] != false,
+      telegramLiquidationRisk: json['telegramLiquidationRisk'] != false,
+      telegramTradingFill: json['telegramTradingFill'] == true,
+      telegramC2cOrder: json['telegramC2cOrder'] != false,
+      telegramMarketVolatility: json['telegramMarketVolatility'] == true,
+      telegramKycStatus: json['telegramKycStatus'] != false,
     );
   }
 
@@ -3082,6 +3114,14 @@ class NotificationPreferences {
       'assetTransferInApp': assetTransferInApp,
       'c2cOrderPush': c2cOrderPush,
       'c2cOrderInApp': c2cOrderInApp,
+      'telegramEnabled': telegramEnabled,
+      'telegramSecurityAlert': telegramSecurityAlert,
+      'telegramAssetTransfer': telegramAssetTransfer,
+      'telegramLiquidationRisk': telegramLiquidationRisk,
+      'telegramTradingFill': telegramTradingFill,
+      'telegramC2cOrder': telegramC2cOrder,
+      'telegramMarketVolatility': telegramMarketVolatility,
+      'telegramKycStatus': telegramKycStatus,
     };
   }
 
@@ -3099,6 +3139,14 @@ class NotificationPreferences {
     bool? assetTransferInApp,
     bool? c2cOrderPush,
     bool? c2cOrderInApp,
+    bool? telegramEnabled,
+    bool? telegramSecurityAlert,
+    bool? telegramAssetTransfer,
+    bool? telegramLiquidationRisk,
+    bool? telegramTradingFill,
+    bool? telegramC2cOrder,
+    bool? telegramMarketVolatility,
+    bool? telegramKycStatus,
   }) {
     return NotificationPreferences(
       marketVolatilityPush: marketVolatilityPush ?? this.marketVolatilityPush,
@@ -3114,6 +3162,14 @@ class NotificationPreferences {
       assetTransferInApp: assetTransferInApp ?? this.assetTransferInApp,
       c2cOrderPush: c2cOrderPush ?? this.c2cOrderPush,
       c2cOrderInApp: c2cOrderInApp ?? this.c2cOrderInApp,
+      telegramEnabled: telegramEnabled ?? this.telegramEnabled,
+      telegramSecurityAlert: telegramSecurityAlert ?? this.telegramSecurityAlert,
+      telegramAssetTransfer: telegramAssetTransfer ?? this.telegramAssetTransfer,
+      telegramLiquidationRisk: telegramLiquidationRisk ?? this.telegramLiquidationRisk,
+      telegramTradingFill: telegramTradingFill ?? this.telegramTradingFill,
+      telegramC2cOrder: telegramC2cOrder ?? this.telegramC2cOrder,
+      telegramMarketVolatility: telegramMarketVolatility ?? this.telegramMarketVolatility,
+      telegramKycStatus: telegramKycStatus ?? this.telegramKycStatus,
     );
   }
 }
